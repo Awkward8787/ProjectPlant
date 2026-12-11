@@ -50,3 +50,30 @@ export interface HtstScreenModel {
 export interface OverviewScreenModel {
   areas: HmiArea[];
 }
+
+/** One catalog endpoint on the process graphic. `targetId` opens an existing faceplate. */
+export interface ProcessNode {
+  id: string;
+  label: string;
+  confidence: Confidence;
+  source: string;
+  targetId: string | null;
+}
+
+/** One catalog connector or stream. The line text is that record, not a new pipe. */
+export interface ProcessEdge {
+  id: string;
+  from: ProcessNode;
+  to: ProcessNode;
+  material: string;
+  materialConfidence: Confidence;
+  materialSource: string;
+  lineTag: string;
+  lineTagConfidence: Confidence;
+  lineTagSource: string;
+  confidence: Confidence;
+}
+
+export interface ProcessGraphicModel {
+  edges: ProcessEdge[];
+}

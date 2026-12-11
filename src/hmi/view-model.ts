@@ -1,10 +1,12 @@
 import { answeredQuestions } from "../plant/questions.ts";
 import { areas } from "../plant/areas.ts";
+import { connectors } from "../plant/connectors.ts";
 import { htstEquipment } from "../plant/htst-equipment.ts";
 import { identity } from "../plant/identity.ts";
 import { parameters } from "../plant/parameters.ts";
 import { pidInstruments } from "../plant/pid-instruments.ts";
 import { plantEquipment } from "../plant/plant-equipment.ts";
+import { streams } from "../plant/streams.ts";
 import { tags } from "../plant/tags.ts";
 import { tbdSetpoints } from "../plant/tbd.ts";
 import { unresolvedClaims } from "../plant/unresolved.ts";
@@ -16,6 +18,9 @@ import type {
   HtstScreenModel,
   HmiVessels,
   OverviewScreenModel,
+  ProcessEdge,
+  ProcessGraphicModel,
+  ProcessNode,
 } from "./types.ts";
 
 const PROCESS_THEN_REST = [
@@ -473,5 +478,122 @@ export function htstScreen(): HtstScreenModel {
         claimReading("d07-missing-step-titles"),
       ]),
     ],
+  };
+}
+
+const CONFIDENCE_RANK: Record<Confidence, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+  inferred: 3,
+};
+
+function worstConfidence(levels: Confidence[]): Confidence {
+  return levels.reduce((lowest, level) =>
+    CONFIDENCE_RANK[level] > CONFIDENCE_RANK[lowest] ? level : lowest,
+  );
+}
+
+function prefer(
+  best: { id: string; score: number } | null,
+  id: string,
+  score: number,
+): { id: string; score: number } {
+  if (!best || score > best.score) return { id, score };
+  return best;
+}
+
+function areaTarget(label: string): string | null {
+  let best: { id: string; score: number } | null = null;
+  for (const area of areas) {
+    if (area.name.value.length >= 4 && label.toLowerCase().includes(area.name.value.toLowerCase())) {
+      best = prefer(best, area.id, area.name.value.length);
+    }
+  }
+  for (const item of plantEquipment) {
+    const name = item.name.value;
+    if (name.length >= 6 && (label.includes(name) || (name.includes(label) && label.length >= 8))) {
+      best = prefer(best, item.areaId.value, name.length + 20);
+    }
+  }
+  return best?.id ?? null;
+}
+
+function stationTarget(label: string, stations: HmiStation[]): string | null {
+  let best: { id: string; score: number } | null = null;
+  const folded = label.toLowerCase();
+  for (const station of stations) {
+    if (station.title.length >= 6 && folded.includes(station.title.toLowerCase())) {
+      best = prefer(best, station.id, station.title.length + 50);
+    }
+    for (const item of station.readings) {
+      const tag = item.id.endsWith(":tag") ? item.value : item.label;
+      const looksLikeTag =
+        item.id.endsWith(":tag") || /^[A-Z]{2,}[A-Z0-9-]*$/.test(tag) || tag === "Hold tube" || tag === "FDV";
+      if (looksLikeTag && tag.length >= 3 && label.includes(tag)) {
+        best = prefer(best, station.id, tag.length + 80);
+      }
+    }
+  }
+  return best?.id ?? null;
+}
+
+function graphicEdge(
+  id: string,
+  from: Cited<string>,
+  to: Cited<string>,
+  material: Cited<string>,
+  lineTag: Cited<string>,
+  targetFor: (label: string) => string | null,
+): ProcessEdge {
+  const fromNode: ProcessNode = {
+    id: `${id}-from`,
+    label: from.value,
+    confidence: from.citation.confidence,
+    source: from.citation.source,
+    targetId: targetFor(from.value),
+  };
+  const toNode: ProcessNode = {
+    id: `${id}-to`,
+    label: to.value,
+    confidence: to.citation.confidence,
+    source: to.citation.source,
+    targetId: targetFor(to.value),
+  };
+  return {
+    id,
+    from: fromNode,
+    to: toNode,
+    material: material.value,
+    materialConfidence: material.citation.confidence,
+    materialSource: material.citation.source,
+    lineTag: lineTag.value,
+    lineTagConfidence: lineTag.citation.confidence,
+    lineTagSource: lineTag.citation.source,
+    confidence: worstConfidence([
+      from.citation.confidence,
+      to.citation.confidence,
+      material.citation.confidence,
+      lineTag.citation.confidence,
+    ]),
+  };
+}
+
+export function overviewGraphic(): ProcessGraphicModel {
+  return {
+    edges: connectors.map((connector) =>
+      graphicEdge(connector.id, connector.from, connector.to, connector.material, connector.tagsOnPath, areaTarget),
+    ),
+  };
+}
+
+export function htstGraphic(): ProcessGraphicModel {
+  const stations = htstScreen().stations;
+  return {
+    edges: streams.map((stream) =>
+      graphicEdge(stream.id, stream.from, stream.to, stream.medium, stream.lineTagAsRead, (label) =>
+        stationTarget(label, stations),
+      ),
+    ),
   };
 }

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { areas } from "../src/plant/areas.ts";
+import { connectors } from "../src/plant/connectors.ts";
 import { plantCatalog } from "../src/plant/index.ts";
+import { streams } from "../src/plant/streams.ts";
 import { tbdSetpoints } from "../src/plant/tbd.ts";
-import { htstScreen, isAbnormal, overviewScreen } from "../src/hmi/view-model.ts";
+import { htstGraphic, htstScreen, isAbnormal, overviewGraphic, overviewScreen } from "../src/hmi/view-model.ts";
 import type { HmiReading } from "../src/hmi/types.ts";
 
 const PROCESS_AREAS = ["RCV", "RAW", "HTST", "CHOC", "CRM", "PAST", "FIL", "PEW"];
@@ -161,6 +163,48 @@ describe("HMI view model", () => {
       expect(reading.value).not.toBe("2500");
       expect(reading.value).not.toBe("2,500");
     }
+  });
+
+  it("draws plant connectors and HTST streams without new pipe text", () => {
+    const plant = overviewGraphic();
+    const htst = htstGraphic();
+    expect(plant.edges.map((edge) => edge.id)).toEqual(connectors.map((connector) => connector.id));
+    expect(htst.edges.map((edge) => edge.id)).toEqual(streams.map((stream) => stream.id));
+
+    plant.edges.forEach((edge, index) => {
+      const connector = connectors[index];
+      if (!connector) throw new Error(edge.id);
+      expect(edge.from.label).toBe(connector.from.value);
+      expect(edge.to.label).toBe(connector.to.value);
+      expect(edge.material).toBe(connector.material.value);
+      expect(edge.lineTag).toBe(connector.tagsOnPath.value);
+      expectLeaf(edge.from.label, edge.from.source, edge.from.confidence);
+      expectLeaf(edge.to.label, edge.to.source, edge.to.confidence);
+      expectLeaf(edge.material, edge.materialSource, edge.materialConfidence);
+      expectLeaf(edge.lineTag, edge.lineTagSource, edge.lineTagConfidence);
+    });
+
+    htst.edges.forEach((edge, index) => {
+      const stream = streams[index];
+      if (!stream) throw new Error(edge.id);
+      expect(edge.from.label).toBe(stream.from.value);
+      expect(edge.to.label).toBe(stream.to.value);
+      expect(edge.material).toBe(stream.medium.value);
+      expect(edge.lineTag).toBe(stream.lineTagAsRead.value);
+      expectLeaf(edge.from.label, edge.from.source, edge.from.confidence);
+      expectLeaf(edge.to.label, edge.to.source, edge.to.confidence);
+      expectLeaf(edge.material, edge.materialSource, edge.materialConfidence);
+    });
+
+    const cream = htst.edges.find((edge) => edge.id === "S17");
+    expect(cream?.confidence).toBe("low");
+    expect(isAbnormal(cream?.confidence ?? "high")).toBe(true);
+    const booster = htst.edges.find((edge) => edge.id === "S04");
+    expect(booster?.from.targetId).toBe("balance-tank");
+    expect(booster?.to.targetId).toBe("booster-pump");
+    const receiving = plant.edges.find((edge) => edge.id === "P01");
+    expect(receiving?.from.targetId).toBe("RCV");
+    expect(receiving?.to.targetId).toBe("RAW");
   });
 
   it("repeats silo and HTST vessels from the catalog count", () => {

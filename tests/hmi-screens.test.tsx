@@ -13,14 +13,20 @@ describe("HMI screens", () => {
     render(<App />);
     expect(screen.getByText(/not a substitute for plant SOPs or qualified training/i)).toBeTruthy();
     expect(screen.getByText("7209")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Raw receiving/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Raw silos/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /HTST #1–#4/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Chocolate slurry/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Cream cooling/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Pasteurized silos/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Fillers/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /PEW system/i })).toBeTruthy();
+    for (const name of [
+      "Raw receiving",
+      "Raw silos",
+      "HTST #1–#4",
+      "Chocolate slurry",
+      "Cream cooling",
+      "Pasteurized silos",
+      "Fillers",
+      "PEW system",
+    ]) {
+      expect(screen.getAllByRole("button", { name }).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByText("P01")).toBeTruthy();
+    expect(screen.getAllByText("Raw milk").length).toBeGreaterThan(0);
 
     const readings = screen.getAllByRole("group");
     expect(readings.length).toBeGreaterThan(0);
@@ -37,8 +43,13 @@ describe("HMI screens", () => {
 
   it("opens HTST #4 with catalog temperatures, the hold tube, and PCV-40404-024", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /HTST #1–#4/i }));
+    fireEvent.click(screen.getByRole("button", { name: "HTST #1–#4" }));
     expect(screen.getByRole("heading", { name: /Balance tank/i })).toBeTruthy();
+    expect(screen.getByText("S04")).toBeTruthy();
+    const balance = screen.getByRole("button", { name: "TX-40404-001 balance tank" });
+    fireEvent.click(balance);
+    expect(balance.getAttribute("aria-pressed")).toBe("true");
+    expect(document.getElementById("balance-tank")).toBeTruthy();
     expect(screen.getByRole("heading", { name: /20-second hold tube/i })).toBeTruthy();
     expect(screen.getByText("154")).toBeTruthy();
     expect(screen.getAllByText("PCV-40404-024").length).toBeGreaterThan(0);

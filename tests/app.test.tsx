@@ -15,7 +15,7 @@ describe("training shell", () => {
       screen.getByText(/not a substitute for plant SOPs or qualified training/i),
     ).toBeTruthy();
     expect(screen.getByText("7209")).toBeTruthy();
-    const htst = screen.getByRole("button", { name: /HTST #1–#4/i });
+    const htst = screen.getByRole("button", { name: "HTST #1–#4" });
     fireEvent.click(htst);
     expect(screen.getByText("FV-40404-026")).toBeTruthy();
     expect(screen.getAllByText("168").length).toBeGreaterThan(0);

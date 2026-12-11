@@ -96,10 +96,11 @@ h2 {
 .shell button,
 .shell a {
   min-height: var(--target);
-  min-width: var(--target-min);
+  min-width: 0;
   max-width: 100%;
   white-space: normal;
   height: auto;
+  overflow-wrap: anywhere;
 }
 
 .shell button {
@@ -154,10 +155,45 @@ main {
 
 .overview,
 .station-list,
-.htst {
+.htst,
+.pid,
+.pid-segment,
+.pid-node,
+.pid-line {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
+  max-width: 100%;
+}
+
+.pid-line {
+  border-top: 2px solid var(--line);
+  padding-top: 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pid-line.is-abnormal {
+  border-top-color: var(--abnormal);
+}
+
+.pid-line-id {
+  font-variant-numeric: tabular-nums;
+}
+
+.pid-node button {
+  width: 100%;
+}
+
+.shell button.abnormal {
+  border: 1px dashed var(--abnormal) !important;
+  background: var(--raised) !important;
+  color: var(--ink) !important;
+}
+
+.station-selected {
+  border-color: var(--ink);
+  border-width: 2px;
 }
 
 .reading-list,
@@ -260,6 +296,21 @@ main {
 @media (min-width: 720px) {
   .screen-nav {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .pid-segment {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .pid-line {
+    border-top: 0;
+    border-left: 2px solid var(--line);
+    padding: 4px 8px;
+  }
+
+  .pid-line.is-abnormal {
+    border-left-color: var(--abnormal);
   }
 }
 

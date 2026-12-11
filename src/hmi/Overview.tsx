@@ -1,7 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
-import type { HmiArea } from "./types.ts";
-import { isAbnormal, overviewScreen } from "./view-model.ts";
+import type { HmiArea, ProcessNode } from "./types.ts";
+import { isAbnormal, overviewGraphic, overviewScreen } from "./view-model.ts";
 import { ConfidenceBadge } from "./ConfidenceBadge.tsx";
+import { ProcessGraphic } from "./ProcessGraphic.tsx";
 import { ReadingList, ReadingRow } from "./Reading.tsx";
 
 export function Overview({
@@ -14,11 +15,27 @@ export function Overview({
   onOpenHtst: () => void;
 }) {
   const model = overviewScreen();
+  const graphic = overviewGraphic();
+  const pick = (node: ProcessNode) => {
+    if (!node.targetId) return;
+    if (node.targetId === "HTST") {
+      onOpenHtst();
+      return;
+    }
+    onSelectArea(node.targetId);
+    document.getElementById(`area-panel-${node.targetId}`)?.scrollIntoView({ block: "nearest" });
+  };
 
   return (
     <div className="overview">
+      <ProcessGraphic model={graphic} selectedTargetId={selectedAreaId} onPick={pick} />
       {model.areas.map((area) => (
-        <section key={area.id} className="area-card" aria-labelledby={`area-${area.id}`}>
+        <section
+          key={area.id}
+          id={`area-panel-${area.id}`}
+          className="area-card"
+          aria-labelledby={`area-${area.id}`}
+        >
           <h2 id={`area-${area.id}`}>
             <Button
               type="button"
