@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../src/App.tsx";
 
@@ -19,7 +19,9 @@ describe("training shell", () => {
     const area = htst[0];
     if (!area) throw new Error("HTST control missing");
     fireEvent.click(area);
-    expect(screen.getByText("FV-40404-026")).toBeTruthy();
-    expect(screen.getAllByText("168").length).toBeGreaterThan(0);
+    const graphic = screen.getByRole("region", { name: "HTST #4 process graphic" });
+    expect(within(graphic).getAllByText("168").length).toBeGreaterThan(0);
+    fireEvent.click(within(graphic).getByRole("button", { name: /Balance tank/i }));
+    expect(within(screen.getByRole("dialog", { name: /Balance tank/i })).getByText("FV-40404-026")).toBeTruthy();
   });
 });

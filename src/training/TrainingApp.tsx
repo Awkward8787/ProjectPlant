@@ -43,7 +43,7 @@ export function TrainingApp({ route }: { route: TrainingRoute }) {
     <div className="training">
       <p className="disclaimer" role="note">
         Training aid for control-room practice. Not a substitute for plant SOPs or qualified training.
-        Drills score a cited choice. They do not run the plant.
+        Drills score a cited choice. Upset drills show the process model and the sequence machine. They are not the plant.
       </p>
       {route.name === "home" ? <TrainingHome drillCount={drills.length} dropped={bank.dropped.length} /> : null}
       {route.name === "drills" ? <DrillList drills={drills} /> : null}
@@ -103,6 +103,12 @@ function DrillScreen({ drills, id }: { drills: UpsetDrill[]; id: string }) {
       <h1>{drill.title}</h1>
       <p>{drill.situation}</p>
       <FactList facts={drill.facts} />
+      {drill.engine ? (
+        <p className="engine-result" role="status">
+          Engine: flow diversion device {drill.engine.position}. {drill.engine.reasons.join(", ")}. Source{" "}
+          {drill.engine.source}.
+        </p>
+      ) : null}
       <h2>{drill.prompt}</h2>
       <ChoiceList
         choices={drill.choices}

@@ -15,7 +15,7 @@ npm run build
 
 `npm test` checks that every plant value has a source and a confidence, that the supplied specification numbers are still present, and that setpoints the specifications leave as TBD stay TBD. `npm run build` produces a static site in `dist/`. There is no backend. The shell stores the selected area and the disclaimer acknowledgement in `localStorage` under `project-plant.training-session.v1`.
 
-The installed app has two screens. `/` is the plant overview. `/htst/4` is HTST #4 (`HTST-40404-010`). Faceplate numbers, states, and TBD setpoints come from the catalog. Each value shows its confidence. Low and inferred values are marked. A service worker and `manifest.webmanifest` make the build installable.
+The installed app has two plant screens plus training routes. `/` is the plant overview. `/htst/4` is HTST #4 (`HTST-40404-010`), drawn as one process graphic. Faceplates open from that graphic. Live STLR, flow, and differential come from `simulateHtst`. Startup and upsets come from the sequence machines. TBD setpoints stay TBD. Refused claims are not drawn as numbers. Each catalog value shows its confidence. Low and inferred values are marked. A service worker and `manifest.webmanifest` make the build installable.
 
 ## Data
 
@@ -27,7 +27,7 @@ The page uses Astryx (`@astryxdesign/core`) buttons and badges. The field is a g
 
 ## Training
 
-`#/train` mounts drills, tag lookup, a quiz, flashcards, a study guide for each plant area, and the 35 errata. Code is in `src/training/`. It reads the catalog through `catalogReadPort` and does not invent live plant values. A question with no source is left out of the quiz.
+`#/train` mounts drills, tag lookup, a quiz, flashcards, a study guide for each plant area, and the 35 errata. Code is in `src/training/`. Catalog facts still come from `catalogReadPort`. The temperature, low-flow, differential, and power-loss drills also show the flow diversion result from `simulateHtst` and the sequence machines. A question with no source is left out of the quiz.
 
 ## Not encoded
 

@@ -39,7 +39,7 @@ describe("drill scoring", () => {
     expect(total).toEqual({ points: 1, maxPoints: 2, fraction: 0.5 });
   });
 
-  it("scores seven cited upset drills from the catalog", () => {
+  it("scores the cited upset drills from the catalog", () => {
     const drills = buildUpsetDrills(port);
     expect(drills.map((drill) => drill.id)).toEqual([
       "temperature-divert",
@@ -49,12 +49,15 @@ describe("drill scoring", () => {
       "hot-water-steam-loss",
       "glycol-loss",
       "chocolate-divert-drain",
+      "low-flow",
+      "differential-loss",
+      "power-loss",
     ]);
 
     const scores = drills.map((drill) =>
       scoreChoice({ correctChoiceId: drill.correctChoiceId, selectedChoiceId: drill.correctChoiceId }),
     );
-    expect(scoreDrillSet(scores)).toEqual({ points: 7, maxPoints: 7, fraction: 1 });
+    expect(scoreDrillSet(scores)).toEqual({ points: 10, maxPoints: 10, fraction: 1 });
 
     for (const drill of drills) {
       expect(drill.choices.some((choice) => choice.id === drill.correctChoiceId)).toBe(true);

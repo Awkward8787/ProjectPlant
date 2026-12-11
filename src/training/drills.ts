@@ -1,6 +1,7 @@
 import type { Confidence } from "../plant/types.ts";
 import type { PlantReadPort } from "./port.ts";
 import { sourceIsUsable } from "./questions.ts";
+import { engineUpsets } from "./live-upset.ts";
 
 export interface CitedFact {
   id: string;
@@ -16,6 +17,12 @@ export interface DrillChoice {
   label: string;
 }
 
+export interface DrillEngine {
+  position: "forward" | "divert";
+  reasons: string[];
+  source: string;
+}
+
 export interface UpsetDrill {
   id: string;
   title: string;
@@ -24,6 +31,7 @@ export interface UpsetDrill {
   facts: CitedFact[];
   choices: DrillChoice[];
   correctChoiceId: string;
+  engine?: DrillEngine;
   explanation: {
     text: string;
     source: string;
@@ -74,6 +82,13 @@ function tagFact(port: PlantReadPort, id: string): CitedFact {
 }
 
 export function buildUpsetDrills(port: PlantReadPort): UpsetDrill[] {
+  const engine = engineUpsets();
+  const wired: Record<string, DrillEngine> = {
+    "temperature-divert": engine.lowTemp,
+    "low-flow": engine.lowFlow,
+    "differential-loss": engine.differential,
+    "power-loss": engine.power,
+  };
   return [
     temperatureDivert(port),
     pumpTrip(port),
@@ -82,7 +97,13 @@ export function buildUpsetDrills(port: PlantReadPort): UpsetDrill[] {
     hotWaterSteamLoss(port),
     glycolLoss(port),
     chocolateDivert(port),
-  ];
+    lowFlow(port),
+    differentialLoss(port),
+    powerLoss(port),
+  ].map((drill) => {
+    const live = wired[drill.id];
+    return live ? { ...drill, engine: live } : drill;
+  });
 }
 
 function finish(
@@ -141,7 +162,7 @@ function temperatureDivert(port: PlantReadPort): UpsetDrill {
   return finish(
     "temperature-divert",
     "Temperature drop forces a divert",
-    "Product temperature is below the divert threshold. This screen does not show a live plant temperature.",
+    "Product temperature is below the divert threshold. The process model on this drill reports the flow diversion device. The stimulus is not a catalog setpoint.",
     "What does the specification require?",
     facts,
     [
@@ -419,5 +440,69 @@ function chocolateDivert(port: PlantReadPort): UpsetDrill {
     ],
     "drain",
     `Diverted chocolate is ${divert.value}. The path is ${connector.to.value}. Chocolate injection scope is ${scope.value}. Drain tags include ${dischargeDrain.label}, ${mixproofDrain.label}, and ${slurryDrain.label}. Nothing is recovered on chocolate.`,
+  );
+}
+
+function lowFlow(port: PlantReadPort): UpsetDrill {
+  const minimum = parameterFact(port, "legal-flow-minimum");
+  const maximum = parameterFact(port, "legal-flow-maximum");
+  return finish(
+    "low-flow",
+    "Flow below the legal minimum",
+    "The legal meter is below the cited minimum. The process model decides the flow diversion device.",
+    "What does the specification require?",
+    [minimum, maximum],
+    [
+      { id: "divert", label: "Divert. Flow below the cited minimum is not forward flow." },
+      { id: "forward", label: "Stay in forward flow." },
+      { id: "raise-max", label: "Treat the maximum as the minimum and stay forward." },
+    ],
+    "divert",
+    `Legal flow is ${minimum.value} to ${maximum.value}. Flow below the minimum is not forward flow.`,
+  );
+}
+
+function differentialLoss(port: PlantReadPort): UpsetDrill {
+  const minimum = parameterFact(port, "regen-differential-minimum");
+  return finish(
+    "differential-loss",
+    "Regen differential below the minimum",
+    "Pasteurized-over-raw differential is below the cited minimum. The process model decides the flow diversion device.",
+    "What does the specification require?",
+    [minimum],
+    [
+      { id: "divert", label: "Divert. Differential below the cited minimum is not forward flow." },
+      { id: "forward", label: "Stay in forward flow." },
+      { id: "ignore", label: "Ignore the differential and keep cooling in forward flow." },
+    ],
+    "divert",
+    `The cited minimum pasteurized-over-raw differential is ${minimum.value}. Below that is not forward flow.`,
+  );
+}
+
+function powerLoss(port: PlantReadPort): UpsetDrill {
+  const sequence = must(port.sequence("D05-13.1"), "D05-13.1");
+  return finish(
+    "power-loss",
+    "Power loss",
+    "Power is lost. The sequence machine removes forward flow. No power-loss temperature is in the catalog.",
+    "What does the specification require?",
+    [
+      {
+        id: "D05-13.1",
+        label: "Section title",
+        value: sequence.title.value,
+        source: sequence.title.citation.source,
+        confidence: sequence.title.citation.confidence,
+        doubt: sequence.title.citation.doubt,
+      },
+    ],
+    [
+      { id: "divert", label: "Remove forward flow. Do not invent a power-loss temperature." },
+      { id: "forward", label: "Keep forward flow and hold the last legal temperature." },
+      { id: "guess", label: "Show 0 °F because the instruments went dark." },
+    ],
+    "divert",
+    `The cited section is "${sequence.title.value}". Forward flow is removed. A power-loss temperature is not in the catalog.`,
   );
 }

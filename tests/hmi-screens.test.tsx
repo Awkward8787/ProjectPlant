@@ -41,29 +41,77 @@ describe("HMI screens", () => {
     }
   });
 
-  it("opens HTST #4 with catalog temperatures, the hold tube, and PCV-40404-024", () => {
+  it("opens HTST #4 as one process graphic and a faceplate", () => {
     render(<App />);
     const htst = screen.getAllByRole("button", { name: "HTST #1–#4" });
     const area = htst[0];
     if (!area) throw new Error("HTST control missing");
     fireEvent.click(area);
-    expect(screen.getByRole("heading", { name: /Balance tank/i })).toBeTruthy();
-    expect(screen.getByText("S04")).toBeTruthy();
-    const balance = screen.getByRole("button", { name: "Balance tank" });
+
+    const graphic = screen.getByRole("region", { name: "HTST #4 process graphic" });
+    expect(document.querySelector(".station-list")).toBeNull();
+    expect(within(graphic).getByText("S04")).toBeTruthy();
+    expect(within(graphic).getByText("S25")).toBeTruthy();
+    expect(within(graphic).getByText("S27")).toBeTruthy();
+
+    const balance = within(graphic).getByRole("button", { name: /Balance tank/i });
     fireEvent.click(balance);
     expect(balance.getAttribute("aria-pressed")).toBe("true");
-    expect(document.getElementById("balance-tank")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /20-second hold tube/i })).toBeTruthy();
-    expect(screen.getByText("154")).toBeTruthy();
-    expect(screen.getAllByText("PCV-40404-024").length).toBeGreaterThan(0);
-    expect(screen.getByText("FV-40404-026")).toBeTruthy();
-    expect(screen.getAllByText("168").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("TBD").length).toBeGreaterThan(0);
+    const face = screen.getByRole("dialog", { name: /Balance tank/i });
+    expect(face.id).toBe("balance-tank");
+    expect(within(face).getByText("FV-40404-026")).toBeTruthy();
+    fireEvent.keyDown(face, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(within(graphic).getByRole("button", { name: /hold tube/i }));
+    const hold = screen.getByRole("dialog", { name: /20-second hold tube/i });
+    expect(within(hold).getByText("154")).toBeTruthy();
+    expect(within(hold).getByText("168")).toBeTruthy();
+    fireEvent.keyDown(hold, { key: "Escape" });
+
+    fireEvent.click(within(graphic).getByRole("button", { name: /PCV-40404-024/i }));
+    expect(screen.getByRole("dialog", { name: /PCV-40404-024/i })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    fireEvent.click(screen.getByRole("button", { name: "TBD setpoints" }));
+    const tbd = screen.getByRole("dialog", { name: /TBD setpoints/i });
+    const marks = within(tbd).getAllByText("TBD");
+    expect(marks.length).toBeGreaterThan(0);
+    for (const mark of marks) expect(mark.textContent).toBe("TBD");
+    expect(within(tbd).queryByText("2500")).toBeNull();
+    expect(within(tbd).queryByText("7.43")).toBeNull();
+
+    expect(screen.getByRole("button", { name: "Zoom in" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zoom out" })).toBeTruthy();
 
     const main = screen.getByRole("main");
     expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth + 1);
 
     fireEvent.click(screen.getByRole("button", { name: /PROJECT MOCKINGBIRD - PLANT 1/i }));
     expect(screen.getByRole("button", { name: /Raw receiving/i })).toBeTruthy();
+  });
+
+  it("runs startup, diverts on a low temperature, acknowledges, and recovers", () => {
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: "HTST #1–#4" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Start startup" }));
+    expect(screen.getByText(/water inlet path/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Complete step" }));
+    expect(screen.getByText(/level transmitter/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Low temperature" }));
+    const graphic = screen.getByRole("region", { name: "HTST #4 process graphic" });
+    expect(graphic.getAttribute("data-fdd")).toBe("divert");
+    const alarm = screen.getByRole("status", { name: "Alarm" });
+    expect(alarm.textContent).toMatch(/below the cited divert threshold/i);
+    expect(alarm.getAttribute("data-acknowledged")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge alarm" }));
+    expect(screen.getByRole("status", { name: "Alarm" }).getAttribute("data-acknowledged")).toBe("true");
+    expect(graphic.getAttribute("data-fdd")).toBe("divert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Recover forward flow" }));
+    expect(screen.getByRole("region", { name: "HTST #4 process graphic" }).getAttribute("data-fdd")).toBe(
+      "forward",
+    );
   });
 });

@@ -52,7 +52,7 @@ function PlantShell() {
   };
 
   return (
-    <div className="shell">
+    <div className={path === HTST_PATH ? "shell shell-htst" : "shell"}>
       <a className="skip" href="#hmi-main">
         Project Plant
       </a>

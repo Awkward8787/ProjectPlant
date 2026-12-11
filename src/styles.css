@@ -437,3 +437,279 @@ summary {
     scroll-behavior: auto !important;
   }
 }
+
+.shell-htst {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-htst .masthead {
+  display: none;
+}
+
+.shell-htst .disclaimer {
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+
+.shell-htst .screen-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shell-htst main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.htst-screen {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
+  gap: 8px;
+}
+
+.htst-toolbar,
+.htst-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+}
+
+.htst-toolbar {
+  max-height: 42vh;
+  overflow: auto;
+}
+
+.pid-mode,
+.pid-step,
+.pid-alarm,
+.pid-figure {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pid-alarm {
+  flex: 1 1 100%;
+  border: 1px solid var(--abnormal);
+  padding: 4px 8px;
+}
+
+.pid-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.process-stage {
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+
+.process-stage[data-zoomed="true"] {
+  overflow: auto;
+}
+
+.process-board {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pid-pipes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pid-pipes path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.7;
+}
+
+.pid-pipes path.is-abnormal {
+  stroke: var(--abnormal);
+  stroke-dasharray: 1.6 1.1;
+}
+
+.pid-frame {
+  position: absolute;
+  left: 22%;
+  top: 18%;
+  width: 34%;
+  height: 48%;
+  border: 1px dashed var(--abnormal);
+  color: var(--ink);
+  padding: 2px 4px;
+  font-size: 12px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pid-block {
+  position: absolute;
+  z-index: 1;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 2px 4px;
+  font-size: 12px;
+  line-height: 1.15;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pid-block.is-divert,
+.pid-block.is-divert span {
+  background: var(--abnormal) !important;
+  color: var(--abnormal-ink) !important;
+  border-color: var(--abnormal-ink) !important;
+}
+
+.pid-label,
+.pid-note,
+.pid-tag {
+  overflow-wrap: anywhere;
+}
+
+.pid-note {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.pid-block.is-divert .pid-note {
+  color: var(--abnormal-ink);
+}
+
+.pid-tag {
+  position: absolute;
+  z-index: 1;
+  font-size: 11px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.pid-tag.is-abnormal,
+.pid-figure.is-abnormal {
+  color: var(--abnormal);
+}
+
+.pid-live {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 1%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.faceplate {
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  overflow: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  max-width: calc(100% - 16px);
+}
+
+.pid-close {
+  justify-self: start;
+}
+
+.tbd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.tbd-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  min-width: 0;
+}
+
+.engine-result {
+  border: 1px solid var(--line);
+  padding: 8px;
+}
+
+@media (max-width: 899px) {
+  .shell-htst .disclaimer,
+  .shell-htst > button {
+    display: none;
+  }
+
+  .shell-htst .screen-nav > * {
+    flex: 1 1 8rem;
+    width: auto;
+  }
+
+  .htst-screen {
+    grid-template-rows: minmax(0, 32vh) minmax(0, 1fr);
+  }
+
+  .htst-toolbar {
+    max-height: 32vh;
+    overflow: auto;
+  }
+
+  .process-stage {
+    overflow: auto;
+    touch-action: pan-x pan-y;
+    min-height: 0;
+  }
+
+  .process-board {
+    position: relative;
+    inset: auto;
+    width: calc(1100px * var(--pid-zoom, 1));
+    height: calc(640px * var(--pid-zoom, 1));
+  }
+}
+
+@media (max-width: 280px) {
+  .shell,
+  .shell-htst,
+  .htst-screen,
+  .faceplate {
+    max-width: 100%;
+  }
+}
