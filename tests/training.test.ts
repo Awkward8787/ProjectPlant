@@ -69,6 +69,24 @@ describe("drill scoring", () => {
     }
   });
 
+  it("cites the 25 second forward-flow delay, not the 20 second hold", () => {
+    const drill = buildUpsetDrills(port).find((item) => item.id === "temperature-divert");
+    const fact = drill?.facts.find((item) => item.id === "forward-flow-delay");
+    const delay = port.parameter("forward-flow-delay");
+    const hold = port.parameter("hold-time");
+    expect(delay?.name.value).toBe("Minimum steady legal condition before forward flow");
+    expect(delay?.value.value).toBe("25");
+    expect(delay?.unit.value).toBe("seconds");
+    expect(delay?.value.citation.source).toBe("D04 §3.1.4");
+    expect(fact?.label).toBe(delay?.name.value);
+    expect(fact?.value).toBe("25 seconds");
+    expect(fact?.source).toBe("D04 §3.1.4");
+    expect(hold?.name.value).toBe("Hold tube time");
+    expect(hold?.value.value).toBe("20");
+    expect(hold?.value.citation.source).toBe("D05 §16.1.8");
+    expect(fact?.source).not.toBe(hold?.value.citation.source);
+  });
+
   it("cites the divert threshold and does not invent a live temperature", () => {
     const drill = buildUpsetDrills(port).find((item) => item.id === "temperature-divert");
     expect(drill).toBeTruthy();

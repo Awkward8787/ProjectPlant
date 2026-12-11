@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useMemo, useState } from "react";
+import type { Confidence } from "../plant/types.ts";
 import { ConfidenceBadge } from "./ConfidenceBadge.tsx";
 import { buildUpsetDrills, type CitedFact, type DrillChoice, type UpsetDrill } from "./drills.ts";
 import { listErrata } from "./errata-view.ts";
@@ -526,6 +527,19 @@ function StudyScreen({ guides, id }: { guides: StudyGuide[]; id: string }) {
   );
 }
 
+const CONFIDENCE_RANK: Record<Confidence, number> = { high: 0, medium: 1, low: 2, inferred: 3 };
+
+function erratumConfidence(row: ReturnType<typeof listErrata>[number]): Confidence {
+  const levels = [
+    row.severityConfidence,
+    row.documentConfidence,
+    row.locationConfidence,
+    row.findingConfidence,
+    row.correctionConfidence,
+  ];
+  return levels.reduce((current, level) => (CONFIDENCE_RANK[level] > CONFIDENCE_RANK[current] ? level : current));
+}
+
 function ErrataScreen({ rows }: { rows: ReturnType<typeof listErrata> }) {
   const [severity, setSeverity] = useState<"all" | "high" | "medium" | "low">("all");
   const shown = severity === "all" ? rows : rows.filter((row) => row.severity === severity);
@@ -553,23 +567,15 @@ function ErrataScreen({ rows }: { rows: ReturnType<typeof listErrata> }) {
               <h2>
                 {row.id}{" "}
                 <span className={row.severity === "high" ? "severity-high" : undefined}>{row.severity}</span>{" "}
-                <ConfidenceBadge confidence={row.severityConfidence} />
+                <ConfidenceBadge confidence={erratumConfidence(row)} />
               </h2>
-              <p>
-                {row.document} <ConfidenceBadge confidence={row.documentConfidence} />
-              </p>
+              <p>{row.document}</p>
               <p className="cite">Source {row.documentSource}</p>
-              <p>
-                {row.location} <ConfidenceBadge confidence={row.locationConfidence} />
-              </p>
+              <p>{row.location}</p>
               <p>{row.finding}</p>
-              <p className="cite">
-                Source {row.findingSource} <ConfidenceBadge confidence={row.findingConfidence} />
-              </p>
+              <p className="cite">Source {row.findingSource}</p>
               <p>{row.correction}</p>
-              <p className="cite">
-                Source {row.correctionSource} <ConfidenceBadge confidence={row.correctionConfidence} />
-              </p>
+              <p className="cite">Source {row.correctionSource}</p>
               {row.correctionDoubt ? <p className="cite">{row.correctionDoubt}</p> : null}
             </article>
           </li>

@@ -53,5 +53,8 @@ describe("training screens", () => {
     expect(screen.getByRole("heading", { name: /document discrepancies/i })).toBeTruthy();
     expect(screen.getAllByRole("article")).toHaveLength(35);
     expect(screen.getByText("E35")).toBeTruthy();
+    for (const article of screen.getAllByRole("article")) {
+      expect(article.querySelectorAll(".badge")).toHaveLength(1);
+    }
   });
 });
