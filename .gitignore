@@ -1,0 +1,13 @@
+# Client construction documents. Never commit scans, OCR, or extracts.
+/uploads/
+/source/
+/extracted/
+/annotated/
+*.zip
+
+# Build
+node_modules/
+dist/
+*.local
+.DS_Store
+*.tsbuildinfo
