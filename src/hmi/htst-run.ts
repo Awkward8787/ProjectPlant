@@ -219,14 +219,14 @@ export function createRun(): HtstRun {
 
 export function startStartup(run: HtstRun): HtstRun {
   const sequence = sendHtst(run.sequence, { type: "start", sequenceId: "htst-startup-no-sanitizer" });
-  const targets = startupTargets();
+  const started = sequence.active?.status === "active";
   return {
     ...run,
     sequence,
-    targets,
+    targets: started ? startupTargets() : run.targets,
     blocked: sequence.blocked,
     currentStep: stepOf(sequence),
-    powerLoss: false,
+    powerLoss: started ? false : run.powerLoss,
   };
 }
 
@@ -253,12 +253,12 @@ function alarmStamp(now = new Date()): string {
 
 /** Tags copied from the catalog. Unread and missing tags are not filled in. */
 const ALARM_TAG: Record<string, string> = {
-  "temperature-below-legal": "(blue-highlighted, unreadable)",
-  "flow-below-minimum": "not in catalog",
-  "flow-above-maximum": "not in catalog",
+  "temperature-below-legal": "Hold-tube outlet, tag unread",
+  "flow-below-minimum": "Legal flow, tag not in catalog",
+  "flow-above-maximum": "Legal flow, tag not in catalog",
   "differential-below-minimum": "PDI-40404-0??",
   "legal-delay-not-elapsed": "FDV",
-  "power-loss": "not stated",
+  "power-loss": "Power loss, tag not stated",
 };
 
 function alarmFor(reason: string, command: SimCommand, at = alarmStamp()): RunAlarm {
@@ -310,7 +310,7 @@ export function triggerUpset(run: HtstRun, upset: UpsetName): HtstRun {
         {
           id: "power-loss",
           at: alarmStamp(),
-          tag: "not stated",
+          tag: "Power loss, tag not stated",
           text: "Power Outage. The sequence removes forward flow. No power-loss temperature is in the catalog.",
           source: "D05 §13.1.1",
           acknowledged: false,
@@ -381,6 +381,14 @@ export function recoverForward(run: HtstRun): HtstRun {
   }
   const command = legalCommand();
   const sequence = sendHtst(run.sequence, { type: "legal-timer", readings: legalReadings(command) });
+  if (!sequence.forwardFlow) {
+    return {
+      ...run,
+      sequence,
+      blocked: sequence.blocked,
+      currentStep: stepOf(sequence),
+    };
+  }
   const targets = startupTargets();
   return {
     ...run,
@@ -419,6 +427,7 @@ function settle(
 }
 
 export function tickTowardTargets(run: HtstRun, jump = false): HtstRun {
+  if (run.powerLoss) return run;
   const stlr = jump ? run.targets.stlrF : approach(run.live.stlrF.value, run.targets.stlrF);
   const flow = jump ? run.targets.flowGpm : approach(run.live.flowGpm.value, run.targets.flowGpm);
   const diff = jump ? run.targets.differentialPsi : approach(run.live.differentialPsi.value, run.targets.differentialPsi);
@@ -452,15 +461,22 @@ export interface FddView {
 }
 
 export function fddView(run: HtstRun): FddView {
-  if (run.powerLoss) {
+  if (run.powerLoss || run.sequence.mode.value === "Power Outage") {
     return { position: "divert", reasons: ["power-loss"], source: "D05 §13.1.1" };
   }
   const decision = simulateHtst(run.command).fdd;
   const first = decision.reasons[0];
+  if (!run.sequence.forwardFlow || decision.position === "divert") {
+    return {
+      position: "divert",
+      reasons: decision.reasons.length > 0 ? decision.reasons : ["legal-delay-not-elapsed"],
+      source: first ? (REASON_SOURCE[first] ?? "D04 §4.1") : "D04 §4.3",
+    };
+  }
   return {
-    position: decision.position,
-    reasons: decision.reasons,
-    source: first ? (REASON_SOURCE[first] ?? "D04 §4.1") : "D04 §3.1",
+    position: "forward",
+    reasons: [],
+    source: "D04 §3.1",
   };
 }
 

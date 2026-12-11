@@ -476,7 +476,7 @@ summary {
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   position: relative;
   gap: 8px;
 }
@@ -646,23 +646,53 @@ summary {
   padding: 0;
   display: grid;
   gap: 4px;
-  max-height: 7.5rem;
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .alarm-list li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: auto minmax(8rem, max-content) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
   min-width: 0;
   border: 1px solid var(--line);
+  padding: 6px;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.alarm-list time,
+.alarm-tag,
+.alarm-state,
+.alarm-list .pid-alarm {
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
   padding: 4px 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alarm-list .pid-alarm {
+  border-color: var(--abnormal);
+  flex: none;
+}
+
+.alarm-tag,
+.alarm-state {
+  font-weight: 650;
 }
 
 .alarm-list time,
 .alarm-tag {
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899px) {
+  .alarm-list li {
+    grid-template-columns: 1fr;
+  }
 }
 
 .pid-tag.is-abnormal,
@@ -735,7 +765,7 @@ summary {
   }
 
   .htst-screen {
-    grid-template-rows: minmax(0, 32vh) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 24vh) auto minmax(0, 1fr);
   }
 
   .htst-toolbar {

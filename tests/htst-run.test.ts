@@ -121,6 +121,24 @@ describe("HTST run", () => {
     expect(next.sequence.active?.status).toBe("active");
   });
 
+  it("stays diverted until the sequence permits forward flow", () => {
+    let run = startStartup(createRun());
+    for (let i = 0; i < 40; i += 1) run = tickTowardTargets(run);
+    expect(fddView(run).position).toBe("divert");
+    expect(run.sequence.forwardFlow).toBe(false);
+    const refused = recoverForward(run);
+    expect(refused.sequence.forwardFlow).toBe(false);
+    expect(fddView(refused).position).toBe("divert");
+  });
+
+  it("keeps divert painted after a rejected startup during power loss", () => {
+    const outage = triggerUpset(legalRun(), "power-loss");
+    const started = startStartup(outage);
+    expect(started.sequence.mode.value).toBe("Power Outage");
+    expect(fddView(started).position).toBe("divert");
+    expect(tickTowardTargets(started).live.stlrF.value).toBe(started.live.stlrF.value);
+  });
+
   it("moves flow toward the cited legal maximum during startup", () => {
     const started = startStartup(createRun());
     expect(started.live.flowGpm.value).toBe(0);

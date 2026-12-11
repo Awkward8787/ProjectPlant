@@ -35,10 +35,10 @@ const BLOCKS: Block[] = [
 
 const PIPES: { id: string; d: string; x: number; y: number }[] = [
   { id: "S04", d: "M 10 22 L 10 26", x: 11, y: 23 },
-  { id: "S07", d: "M 18 31 L 24 29", x: 18.8, y: 23.2 },
+  { id: "S07", d: "M 18 31 L 24 29", x: 19.2, y: 11.2 },
   { id: "S08", d: "M 6 38 L 6 42", x: 7.2, y: 38.6 },
-  { id: "S09", d: "M 24 38 L 19 38 L 19 46 L 18 46", x: 21.2, y: 39.2 },
-  { id: "S11", d: "M 4 54 L 4 60", x: 6.5, y: 56 },
+  { id: "S09", d: "M 24 38 L 19 38 L 19 44 L 18 44", x: 19.4, y: 48.5 },
+  { id: "S11", d: "M 10 54 L 10 60", x: 18.4, y: 55.6 },
   { id: "S22", d: "M 67 24 L 67 50 L 38 50", x: 58, y: 48 },
   { id: "S23", d: "M 39 50 L 57 50 L 57 18 L 78 18", x: 57.4, y: 26 },
   { id: "S24", d: "M 88 22 L 88 26", x: 89, y: 23 },
@@ -169,13 +169,13 @@ function BlockReadout({
     return (
       <>
         <span className="pid-note">
-          <span className="reading-figure">{catalogFigure("regen1-raw-outlet")}</span> °F raw out
+          <span className="reading-figure">{catalogFigure("regen1-raw-outlet")}</span> °F raw catalog setpoint
         </span>
         <span className="pid-note">
-          <span className="reading-figure">{catalogFigure("regen1-pasteurized-outlet")}</span> °F past. out
+          <span className="reading-figure">{catalogFigure("regen1-pasteurized-outlet")}</span> °F past. catalog setpoint
         </span>
         <span className="pid-note">
-          <span className="reading-figure">{catalogFigure("booster-pressure-raw-regen")}</span> psi raw setpoint
+          <span className="reading-figure">{catalogFigure("booster-pressure-raw-regen")}</span> psi raw catalog setpoint
         </span>
         <span className={run.live.differentialPsi.mark === "upset-stimulus" ? "pid-note is-abnormal" : "pid-note"}>
           <span className="reading-figure">{run.live.differentialPsi.value}</span> psi past−raw
@@ -188,10 +188,10 @@ function BlockReadout({
     return (
       <>
         <span className="pid-note">
-          <span className="reading-figure">{catalogFigure("regen2-raw-outlet")}</span> °F raw out
+          <span className="reading-figure">{catalogFigure("regen2-raw-outlet")}</span> °F raw catalog setpoint
         </span>
         <span className="pid-note">
-          <span className="reading-figure">{catalogFigure("regen2-pasteurized-outlet")}</span> °F past. out
+          <span className="reading-figure">{catalogFigure("regen2-pasteurized-outlet")}</span> °F past. catalog setpoint
         </span>
       </>
     );
@@ -199,14 +199,14 @@ function BlockReadout({
   if (stationId === "heater") {
     return (
       <span className="pid-note">
-        <span className="reading-figure">{catalogFigure("heating-product-outlet")}</span> °F out
+        <span className="reading-figure">{catalogFigure("heating-product-outlet")}</span> °F catalog setpoint
       </span>
     );
   }
   if (stationId === "glycol-cooling") {
     return (
       <span className="pid-note">
-        <span className="reading-figure">{catalogFigure("cooling-outlet-temperature")}</span> °F out
+        <span className="reading-figure">{catalogFigure("cooling-outlet-temperature")}</span> °F catalog setpoint
       </span>
     );
   }

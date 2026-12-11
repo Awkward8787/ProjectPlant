@@ -66,6 +66,9 @@ describe("HMI screens", () => {
     expect(within(graphic).getByText("35")).toBeTruthy();
     expect(within(graphic).getByText("24")).toBeTruthy();
     expect(within(graphic).getByText(/pasteurized absolute not stated/i)).toBeTruthy();
+    expect(graphic.textContent).toMatch(/catalog setpoint/);
+    expect(graphic.textContent).not.toMatch(/°F raw out/);
+    expect(graphic.textContent).not.toMatch(/°F out/);
     expect(within(graphic).getByRole("button", { name: /Legal flow/i }).textContent).toMatch(/GPM/);
     expect(within(graphic).getByRole("button", { name: /Flow diversion/i }).textContent).toMatch(/FDV/);
 
@@ -123,7 +126,8 @@ describe("HMI screens", () => {
     const stamp = within(row).getByRole("time").textContent ?? "";
     expect(stamp.length).toBeGreaterThan(0);
     expect(row.textContent).toMatch(/unacknowledged/);
-    expect(row.textContent).toMatch(/blue-highlighted, unreadable/);
+    expect(row.textContent).toMatch(/Hold-tube outlet, tag unread/);
+    expect(row.textContent).not.toMatch(/TIT-40404-\d/);
     expect(row.textContent).toMatch(/below the cited divert threshold/i);
     const alarm = screen.getByRole("status", { name: "Alarm" });
     expect(alarm.getAttribute("data-acknowledged")).toBe("false");
