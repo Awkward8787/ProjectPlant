@@ -98,16 +98,17 @@ h2 {
   min-height: var(--target);
   min-width: 0;
   max-width: 100%;
-  white-space: normal;
   height: auto;
+  text-align: left;
+  white-space: normal;
   overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
 .shell button {
   background: var(--raised) !important;
   color: var(--ink) !important;
   border: 1px solid var(--line) !important;
-  text-align: left;
 }
 
 .shell button span {
@@ -116,16 +117,25 @@ h2 {
   border: 0 !important;
 }
 
-.shell button[aria-pressed="true"] {
+.shell button[aria-pressed="true"],
+.shell a[aria-pressed="true"] {
   border-width: 2px !important;
   background: #5b646c !important;
   color: var(--ink) !important;
 }
 
 .shell button:focus-visible,
-.shell a:focus-visible {
+.shell a:focus-visible,
+.search:focus-visible,
+summary:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+.shell button.is-incorrect,
+.shell button.is-incorrect span {
+  background: var(--abnormal) !important;
+  color: var(--abnormal-ink) !important;
 }
 
 .screen-nav {
@@ -290,6 +300,12 @@ main {
   padding: 0 4px;
 }
 
+.severity-high {
+  background: var(--abnormal);
+  color: var(--abnormal-ink);
+  padding: 0 4px;
+}
+
 .vessel-row {
   display: flex;
   flex-wrap: wrap;
@@ -314,6 +330,85 @@ main {
   border-bottom: 0;
   padding-bottom: 0;
   min-height: var(--target);
+}
+
+.train-nav,
+.choice-list,
+.fact-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 100%;
+}
+
+.fact-list,
+.choice-list {
+  display: grid;
+}
+
+.fact {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.fact-label {
+  font-weight: 650;
+}
+
+.fact-value {
+  overflow-wrap: anywhere;
+}
+
+.search {
+  width: 100%;
+  min-height: var(--target);
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  font: inherit;
+}
+
+summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.severity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.severity-filters button {
+  flex: 1 1 6.5rem;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.training {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  gap: 12px;
+}
+
+.training p,
+.training li,
+.training span,
+.training button,
+.training a,
+.training summary {
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 @media (min-width: 720px) {

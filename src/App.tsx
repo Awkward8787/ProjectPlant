@@ -7,8 +7,38 @@ import { HTST_PATH, OVERVIEW_PATH, useRoute } from "./hmi/useRoute.ts";
 import { identity } from "./plant/identity.ts";
 import { loadSession, saveSession } from "./plant/session.ts";
 import type { TrainingSessionState } from "./plant/types.ts";
+import { TrainingApp, TrainingNav } from "./training/TrainingApp.tsx";
+import { parseTrainingHash, type TrainingRoute } from "./training/routes.ts";
 
 export function App() {
+  const trainingRoute = useTrainingRoute();
+  if (trainingRoute) {
+    return (
+      <div className="shell">
+        <a className="skip" href="#hmi-main">
+          Project Plant
+        </a>
+        <TrainingNav />
+        <main id="hmi-main">
+          <TrainingApp route={trainingRoute} />
+        </main>
+      </div>
+    );
+  }
+  return <PlantShell />;
+}
+
+function useTrainingRoute(): TrainingRoute | null {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  return parseTrainingHash(hash);
+}
+
+function PlantShell() {
   const { path, navigate } = useRoute();
   const [session, setSession] = useState<TrainingSessionState>(() => loadSession(window.localStorage));
 
@@ -79,6 +109,7 @@ export function App() {
           aria-pressed={path === HTST_PATH}
           onClick={openHtst}
         />
+        <Button href="#/train" label="Training" size="lg" variant="secondary" />
       </nav>
 
       <main id="hmi-main">
