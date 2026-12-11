@@ -116,9 +116,9 @@ export const connectors: AreaConnector[] = [
   },
   {
     id: "P17",
-    from: c("Glycol supply", "D05 T12, T18, T21", "high"),
-    to: c("HTST cooling section", "D05 T12, T18, T21", "high"),
-    material: c("Glycol 27 → 42 °F", "D05 T12, T18, T21", "high"),
-    tagsOnPath: c("FV-4040x-041 (DE), FV-4040x-042, FCV-4040x-043, TIT-4040x-009", "D05 T12, T18, T21", "high"),
+    from: c("Glycol supply", "D05 T12, T18", "high"),
+    to: c("HTST cooling section", "D05 T12, T18", "high"),
+    material: c("Glycol 27 → 42 °F", "D05 T12, T18", "high"),
+    tagsOnPath: c("FV-4040x-041 (DE), FV-4040x-042, FCV-4040x-043, TIT-4040x-009", "D05 T12, T18", "high"),
   },
 ];

@@ -407,7 +407,7 @@ export const pidInstruments: PidInstrument[] = [
     loopOrArea: c("Cooling temperature loop", "PID404 instrument read TCV-40404-04? grid E1-E2", "low"),
     grid: c("E1-E2", "PID404 instrument read TCV-40404-04? grid E1-E2", "low"),
     notes: c("", "PID404 instrument read TCV-40404-04? grid E1-E2", "low"),
-    specTag: c("FCV-40404-043 (spec-inferred)", "Spec: glycol flow modulating valve FCV-40404-043", "medium"),
+    specTag: c("FCV-40404-043 (spec-inferred)", "D05 Table 12", "inferred", "The drawing type and number were corrected from an uncertain read."),
     specNote: c("Spec: glycol flow modulating valve FCV-40404-043", "Spec: glycol flow modulating valve FCV-40404-043", "medium"),
   },
   {
@@ -1097,7 +1097,7 @@ export const pidInstruments: PidInstrument[] = [
     loopOrArea: c("Homogenizer", "PID404 instrument read PIT-40404-101? grid E3", "low"),
     grid: c("E3", "PID404 instrument read PIT-40404-101? grid E3", "low"),
     notes: c("", "PID404 instrument read PIT-40404-101? grid E3", "low"),
-    specTag: c("PIT-40404-011 (spec-inferred)", "Spec: homogenizer inlet pressure is PIT-40404-011", "medium"),
+    specTag: c("PIT-40404-011 (spec-inferred)", "D05 Table 17", "inferred", "The drawing digits were not clear enough to settle this tag."),
     specNote: c("Spec: homogenizer inlet pressure is PIT-40404-011", "Spec: homogenizer inlet pressure is PIT-40404-011", "medium"),
   },
   {
@@ -1195,7 +1195,7 @@ export const pidInstruments: PidInstrument[] = [
     loopOrArea: c("Homogenizer", "PID404 instrument read ZSC-40404-0?? grid F3", "low"),
     grid: c("F3", "PID404 instrument read ZSC-40404-0?? grid F3", "low"),
     notes: c("", "PID404 instrument read ZSC-40404-0?? grid F3", "low"),
-    specTag: c("ZSC-40404-001 (spec-inferred)", "Door lock switch, Table 17", "medium"),
+    specTag: c("ZSC-40404-001 (spec-inferred)", "D05 Table 17", "inferred", "The drawing suffix was unread."),
     specNote: c("Door lock switch, Table 17", "Door lock switch, Table 17", "medium"),
   },
   {

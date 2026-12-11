@@ -14,7 +14,7 @@ export const tags: HtstTag[] = [
     tag: c("LCV-40404-002", "D05 T1", "high"),
     function: c("Raw milk inlet modulating valve (balance tank level PID)", "D05 T1", "high"),
     specTable: c("D05 T1", "D05 T1", "high"),
-    pid404Match: c("PID404 'LCV-40404-002?' confirmed", "PID404 read compared with D05 T1", "high"),
+    pid404Match: c("PID404 'LCV-40404-002?' confirmed", "PID404 read compared with D05 T1", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "LIT-40404-001",
@@ -77,7 +77,7 @@ export const tags: HtstTag[] = [
     tag: c("FV-40404-017", "D05 T9–T15", "high"),
     function: c("Clarifier-separator enable", "D05 T9–T15", "high"),
     specTable: c("D05 T9–T15", "D05 T9–T15", "high"),
-    pid404Match: c("PID404 'FV-40404-017?' at clarifier stuffing suction consistent", "PID404 read compared with D05 T9–T15", "high"),
+    pid404Match: c("PID404 'FV-40404-017?' at clarifier stuffing suction consistent", "PID404 read compared with D05 T9–T15", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "FV-40404-018",
@@ -91,7 +91,7 @@ export const tags: HtstTag[] = [
     tag: c("MPV-40404-073", "D05 T3–T14", "high"),
     function: c("Mixproof energized in all flowing modes", "D05 T3–T14", "high"),
     specTable: c("D05 T3–T14", "D05 T3–T14", "high"),
-    pid404Match: c("PID404 'FV-40404-073? cream trim' – spec shows MPV, role differs", "PID404 read compared with D05 T3–T14", "high"),
+    pid404Match: c("PID404 'FV-40404-073? cream trim' – spec shows MPV, role differs", "PID404 read compared with D05 T3–T14", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "MPV-40404-061",
@@ -175,7 +175,7 @@ export const tags: HtstTag[] = [
     tag: c("SIY-40404-009", "D05 T17", "high"),
     function: c("Homogenizer oil pump", "D05 T17", "high"),
     specTable: c("D05 T17", "D05 T17", "high"),
-    pid404Match: c("PID404 oil pump 'PC-40404-00?' → 009 (spec-inferred)", "PID404 read compared with D05 T17", "medium", "PID404 comparison is qualified in the match note."),
+    pid404Match: c("PID404 oil pump 'PC-40404-00?' → 009 (spec-inferred)", "PID404 read compared with D05 T17", "inferred", "The drawing digit was not read. The number comes from the spec pattern."),
   },
   {
     id: "SIY-40404-011",
@@ -196,14 +196,14 @@ export const tags: HtstTag[] = [
     tag: c("PIT-40404-005", "D05 T9", "high"),
     function: c("Separator inlet pressure", "D05 T9", "high"),
     specTable: c("D05 T9", "D05 T9", "high"),
-    pid404Match: c("PID404 'PIT-40404-005?' confirmed", "PID404 read compared with D05 T9", "high"),
+    pid404Match: c("PID404 'PIT-40404-005?' confirmed", "PID404 read compared with D05 T9", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "PIT-40404-009",
     tag: c("PIT-40404-009", "D05 T2–T9", "medium"),
     function: c("Clarifier inlet pressure (printed PIT-40401-009 in all columns)", "D05 T2–T9", "medium"),
     specTable: c("D05 T2–T9", "D05 T2–T9", "medium"),
-    pid404Match: c("Spec copy error – tag inferred from pattern", "PID404 read compared with D05 T2–T9", "medium", "PID404 comparison is qualified in the match note."),
+    pid404Match: c("Spec copy error – tag inferred from pattern", "PID404 read compared with D05 T2–T9", "inferred", "The drawing digit was not read. The number comes from the spec pattern."),
   },
   {
     id: "PIT-40404-010",
@@ -224,7 +224,7 @@ export const tags: HtstTag[] = [
     tag: c("PIT-40404-012", "D05 T18", "high"),
     function: c("Heater section pressure", "D05 T18", "high"),
     specTable: c("D05 T18", "D05 T18", "high"),
-    pid404Match: c("PID404 'PIT-40404-012?' (HDPS 1) confirmed", "PID404 read compared with D05 T18", "high"),
+    pid404Match: c("PID404 'PIT-40404-012?' (HDPS 1) confirmed", "PID404 read compared with D05 T18", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "PIT-40404-013",
@@ -238,7 +238,7 @@ export const tags: HtstTag[] = [
     tag: c("PIT-40404-014", "D05 T4, T18", "high"),
     function: c("Past. Regen #1 pressure; back-pressure control PV", "D05 T4, T18", "high"),
     specTable: c("D05 T4, T18", "D05 T4, T18", "high"),
-    pid404Match: c("PID404 'PIT-40404-014?' confirmed", "PID404 read compared with D05 T4, T18", "high"),
+    pid404Match: c("PID404 'PIT-40404-014?' confirmed", "PID404 read compared with D05 T4, T18", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "PCV-40404-024",
@@ -252,7 +252,7 @@ export const tags: HtstTag[] = [
     tag: c("PIT-40404-018", "D05 T7", "medium"),
     function: c("Hot water loop pressure (printed PIT-40401-018 in all columns)", "D05 T7", "medium"),
     specTable: c("D05 T7", "D05 T7", "medium"),
-    pid404Match: c("Spec copy error – tag inferred", "PID404 read compared with D05 T7", "medium", "PID404 comparison is qualified in the match note."),
+    pid404Match: c("Spec copy error – tag inferred", "PID404 read compared with D05 T7", "inferred", "The drawing digit was not read. The number comes from the spec pattern."),
   },
   {
     id: "PIT-40404-019",
@@ -287,7 +287,7 @@ export const tags: HtstTag[] = [
     tag: c("TIT-40404-007", "D05 T5", "high"),
     function: c("Start-up TIT (hot water)", "D05 T5", "high"),
     specTable: c("D05 T5", "D05 T5", "high"),
-    pid404Match: c("PID404 'TIT-40404-007?' confirmed", "PID404 read compared with D05 T5", "high"),
+    pid404Match: c("PID404 'TIT-40404-007?' confirmed", "PID404 read compared with D05 T5", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "FV-40404-038",
@@ -350,7 +350,7 @@ export const tags: HtstTag[] = [
     tag: c("FIT-40404-005", "D05 T20", "high"),
     function: c("Mass meter, turbidity backup for cream push", "D05 T20", "high"),
     specTable: c("D05 T20", "D05 T20", "high"),
-    pid404Match: c("PID404 'FIT-40404-005?' confirmed", "PID404 read compared with D05 T20", "high"),
+    pid404Match: c("PID404 'FIT-40404-005?' confirmed", "PID404 read compared with D05 T20", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "SIY-40404-013",
@@ -399,14 +399,14 @@ export const tags: HtstTag[] = [
     tag: c("PCV-40404-011", "D05 T17", "high"),
     function: c("Homogenizer stage 1", "D05 T17", "high"),
     specTable: c("D05 T17", "D05 T17", "high"),
-    pid404Match: c("PID404 'PCV-40404-011?' confirmed", "PID404 read compared with D05 T17", "high"),
+    pid404Match: c("PID404 'PCV-40404-011?' confirmed", "PID404 read compared with D05 T17", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "PCV-40404-012",
     tag: c("PCV-40404-012", "D05 T17", "high"),
     function: c("Homogenizer stage 2", "D05 T17", "high"),
     specTable: c("D05 T17", "D05 T17", "high"),
-    pid404Match: c("PID404 'PCV-40404-012?' confirmed", "PID404 read compared with D05 T17", "high"),
+    pid404Match: c("PID404 'PCV-40404-012?' confirmed", "PID404 read compared with D05 T17", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "SV-40404-001",
@@ -420,7 +420,7 @@ export const tags: HtstTag[] = [
     tag: c("ZSC-40404-001", "D05 T17", "high"),
     function: c("Homogenizer door closed switch", "D05 T17", "high"),
     specTable: c("D05 T17", "D05 T17", "high"),
-    pid404Match: c("PID404 'ZSC-40404-0??' → 001", "PID404 read compared with D05 T17", "high"),
+    pid404Match: c("PID404 'ZSC-40404-0??' → 001", "PID404 read compared with D05 T17", "low", "Unread drawing digits were filled from the spec tag."),
   },
   {
     id: "ZSS-40404-001",
@@ -462,7 +462,7 @@ export const tags: HtstTag[] = [
     tag: c("PSL-40404-002", "D05 T17", "high"),
     function: c("Crankcase oil filter", "D05 T17", "high"),
     specTable: c("D05 T17", "D05 T17", "high"),
-    pid404Match: c("PID404 read 'PDSL-40404-0??'", "PID404 read compared with D05 T17", "high"),
+    pid404Match: c("PID404 read 'PDSL-40404-0??'", "PID404 read compared with D05 T17", "medium", "The drawing read still contains an unread digit."),
   },
   {
     id: "TT-40404-012",
@@ -518,13 +518,13 @@ export const tags: HtstTag[] = [
     tag: c("FIT-40404-001", "D03 T5", "high"),
     function: c("HTST inlet mass meter (raw silo inventory)", "D03 T5", "high"),
     specTable: c("D03 T5", "D03 T5", "high"),
-    pid404Match: c("PID404 raw milk flowmeter 'FIT-40404-0??' → 001", "PID404 read compared with D03 T5", "high"),
+    pid404Match: c("PID404 raw milk flowmeter 'FIT-40404-0??' → 001", "PID404 read compared with D03 T5", "low", "Unread drawing digits were filled from the spec tag."),
   },
   {
     id: "FIT-40404-009",
     tag: c("FIT-40404-009", "D06 T5", "high"),
     function: c("HTST discharge mass meter (past. silo inventory)", "D06 T5", "high"),
     specTable: c("D06 T5", "D06 T5", "high"),
-    pid404Match: c("PID404 outlet flowmeter 'FIT-40404-0??' → 009", "PID404 read compared with D06 T5", "high"),
+    pid404Match: c("PID404 outlet flowmeter 'FIT-40404-0??' → 009", "PID404 read compared with D06 T5", "low", "Unread drawing digits were filled from the spec tag."),
   },
 ];

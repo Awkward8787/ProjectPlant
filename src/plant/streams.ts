@@ -135,7 +135,7 @@ export const streams: ProcessStream[] = [
     medium: c("Cream", "PID404 stream S15", "medium"),
     lineTagAsRead: c("2-1/2\"x1-1/2\"", "PID404 stream S15", "medium"),
     highlightColour: c("pink", "PID404 stream S15", "medium"),
-    notes: c("Legend lists 'cream' with no clear colour; pink/magenta lines are inferred to be cream", "PID404 stream S15", "medium"),
+    notes: c("Legend lists 'cream' with no clear colour; pink/magenta lines are inferred to be cream", "PID404 stream S15", "inferred", "The legend has no cream swatch."),
   },
   {
     id: "S16",

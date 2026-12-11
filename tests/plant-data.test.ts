@@ -206,7 +206,7 @@ describe("parameters, TBD, and refused numbers", () => {
   });
 
   it("leaves specification TBD setpoints as TBD", () => {
-    expect(tbdSetpoints.length).toBeGreaterThanOrEqual(40);
+    expect(tbdSetpoints).toHaveLength(43);
     for (const setpoint of tbdSetpoints) {
       expect(setpoint.value.value).toBe("TBD");
       expect(parameters.find((parameter) => parameter.id === setpoint.id)).toBeUndefined();
@@ -238,5 +238,70 @@ describe("sequence citations", () => {
     expect(eStep?.title.value).toBe("E-Step Sequence");
     expect(eStep?.title.citation.confidence).not.toBe("high");
     expect(eStep?.title.citation.doubt).toBeTruthy();
+  });
+});
+
+describe("overconfident readings", () => {
+  const citedValues: { path: string; value: string; confidence: string; doubt?: string }[] = [];
+
+  function walk(node: unknown, path: string): void {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => walk(item, `${path}[${index}]`));
+      return;
+    }
+    if (typeof node === "object" && node !== null && "value" in node && "citation" in node) {
+      const citedValue = node as {
+        value: unknown;
+        citation: { confidence: string; doubt?: string };
+      };
+      if (typeof citedValue.value === "string") {
+        citedValues.push({
+          path,
+          value: citedValue.value,
+          confidence: citedValue.citation.confidence,
+          doubt: citedValue.citation.doubt,
+        });
+      }
+      return;
+    }
+    if (typeof node === "object" && node !== null) {
+      for (const [key, value] of Object.entries(node)) {
+        if (key !== "id") {
+          walk(value, `${path}.${key}`);
+        }
+      }
+    }
+  }
+
+  walk(plantCatalog, "$");
+
+  it("does not confirm an illegible table or complete an unread digit at high confidence", () => {
+    const offenders = citedValues.filter(
+      (item) =>
+        item.confidence === "high" &&
+        (/confirmed \(HTST FS T21\)/.test(item.value) ||
+          /→\s+\d{3}/.test(item.value) ||
+          /corrected to\s+\d+/.test(item.value) ||
+          /\?{2,}|\(\?|HP\?/.test(item.value) ||
+          (item.value.includes("?") && /confirmed/i.test(item.value))),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("marks inferred tie-ins as inferred", () => {
+    const offenders = citedValues.filter(
+      (item) =>
+        /— inferred|tie-in inferred|spec-inferred|lines are inferred|tag inferred/i.test(item.value) &&
+        item.confidence !== "inferred",
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("doubts the air gap and the partly legible CIP flow on the drawing rows", () => {
+    const tank = htstEquipment.find((row) => row.id === "tx-40404-001");
+    expect(tank?.dataOnDrawing.citation.doubt).toMatch(/air gap/i);
+    const skid = htstEquipment.find((row) => row.id === "htst-40404-010");
+    expect(skid?.dataOnDrawing.citation.doubt).toMatch(/185/);
+    expect(htstEquipment.filter((row) => row.tag.value === "HX-40404-001")).toHaveLength(0);
   });
 });

@@ -124,7 +124,9 @@ export function App() {
               <ul className="unresolved">
                 {unresolvedClaims.map((claim) => (
                   <li key={claim.id}>
-                    <ConfidenceText confidence="low">{claim.topic.value}</ConfidenceText>
+                    <ConfidenceText confidence={claim.topic.citation.confidence}>
+                      {claim.topic.value}
+                    </ConfidenceText>
                   </li>
                 ))}
               </ul>
