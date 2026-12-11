@@ -98,7 +98,7 @@ export const plantEquipment: PlantEquipment[] = [
     description: c("Chocolate slurry mixers 30501 / 30502 on 4 load cells each (WE-3050x-001..004)", "D08 T2–T6", "high"),
     areaId: c("CHOC", "D08 T2–T6", "high"),
     count: c("2", "D08 T2–T6", "high"),
-    keyData: c("Target 140 °F; high-shear SIY-3050x-001, sweep SIY-3050x-002, LSH-3050x-001, TIT-3050x-001", "D08 T2–T6", "high"),
+    keyData: c("Target 140 °F; high-shear SIY-3050x-001, sweep SIY-3050x-002, LSH-3050x-001, TIT-3050x-001", "D08 §2.4; D08 T2–T6", "high"),
   },
   {
     id: "slurry-pumps",
