@@ -44,7 +44,6 @@ export function HtstScreen() {
   const [facts, setFacts] = useState<Record<string, boolean>>({});
   const fdd = fddView(run);
   const station = panel?.kind === "station" ? model.stations.find((item) => item.id === panel.id) : null;
-  const alarm = run.alarms[0] ?? null;
   const targetKey = `${run.targets.stlrF}:${run.targets.flowGpm}:${run.targets.differentialPsi}:${run.targets.stlrMark}`;
 
   useEffect(() => {
