@@ -5,6 +5,7 @@ import { App } from "../src/App.tsx";
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  window.history.pushState({}, "", "/");
 });
 
 describe("training shell", () => {
@@ -17,6 +18,6 @@ describe("training shell", () => {
     const htst = screen.getByRole("button", { name: /HTST #1–#4/i });
     fireEvent.click(htst);
     expect(screen.getByText("FV-40404-026")).toBeTruthy();
-    expect(screen.getByText("168")).toBeTruthy();
+    expect(screen.getAllByText("168").length).toBeGreaterThan(0);
   });
 });

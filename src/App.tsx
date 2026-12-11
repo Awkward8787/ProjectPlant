@@ -1,43 +1,46 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useEffect, useState } from "react";
-import { areas } from "./plant/areas.ts";
+import { HtstScreen } from "./hmi/HtstScreen.tsx";
+import { Overview } from "./hmi/Overview.tsx";
+import { CitedInline } from "./hmi/Reading.tsx";
+import { HTST_PATH, OVERVIEW_PATH, useRoute } from "./hmi/useRoute.ts";
 import { identity } from "./plant/identity.ts";
-import { openQuestions } from "./plant/questions.ts";
-import { parameters } from "./plant/parameters.ts";
 import { loadSession, saveSession } from "./plant/session.ts";
-import { tags } from "./plant/tags.ts";
-import { unresolvedClaims } from "./plant/unresolved.ts";
-import type { Confidence, TrainingSessionState } from "./plant/types.ts";
+import type { TrainingSessionState } from "./plant/types.ts";
 
 export function App() {
+  const { path, navigate } = useRoute();
   const [session, setSession] = useState<TrainingSessionState>(() => loadSession(window.localStorage));
 
   useEffect(() => {
     saveSession(window.localStorage, session);
   }, [session]);
 
-  const selected = areas.find((area) => area.id === session.selectedAreaId) ?? null;
-  const legal = parameters.find((parameter) => parameter.id === "legal-temperature");
+  const openHtst = () => {
+    setSession((current) => ({ ...current, selectedAreaId: "HTST" }));
+    navigate(HTST_PATH);
+  };
 
   return (
     <div className="shell">
+      <a className="skip" href="#hmi-main">
+        Project Plant
+      </a>
       <header className="masthead">
         <p className="kicker">Project Plant</p>
-        <h1>HTST #4 training reference</h1>
         <p>
-          {identity.client.value}. {identity.projectName.value}.
+          <CitedInline label="Client" cited={identity.client} />.{" "}
+          <CitedInline label="Project" cited={identity.projectName} />.
         </p>
         <p>
-          Project <strong>{identity.projectNumber.value}</strong>. {identity.city.value}.{" "}
-          {identity.engineer.value}. Drawing {identity.drawingNumber.value},{" "}
-          {identity.drawingStatus.value}.
+          Project <CitedInline label="Project number" cited={identity.projectNumber} />.{" "}
+          <CitedInline label="City" cited={identity.city} />.{" "}
+          <CitedInline label="Engineer" cited={identity.engineer} />. Drawing{" "}
+          <CitedInline label="Drawing" cited={identity.drawingNumber} />,{" "}
+          <CitedInline label="Drawing status" cited={identity.drawingStatus} />.
         </p>
         <p>
-          Street{" "}
-          <ConfidenceText confidence={identity.street.citation.confidence}>
-            {identity.street.value}
-          </ConfidenceText>
-          . {identity.street.citation.doubt}
+          Street <CitedInline label="Street" cited={identity.street} />. {identity.street.citation.doubt}
         </p>
       </header>
 
@@ -59,92 +62,41 @@ export function App() {
         }
       />
 
-      <div className="workspace">
-        <nav aria-label="Plant areas">
-          <ul className="area-list">
-            {areas.map((area) => (
-              <li key={area.id}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="lg"
-                  label={area.name.value}
-                  aria-pressed={session.selectedAreaId === area.id}
-                  onClick={() =>
-                    setSession((current) => ({
-                      ...current,
-                      selectedAreaId: area.id,
-                    }))
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <nav className="screen-nav" aria-label="Screens">
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          label={identity.projectName.value}
+          aria-pressed={path === OVERVIEW_PATH}
+          onClick={() => navigate(OVERVIEW_PATH)}
+        />
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          label={identity.htstSystemTag.value}
+          aria-pressed={path === HTST_PATH}
+          onClick={openHtst}
+        />
+      </nav>
 
-        <section className="detail" aria-live="polite">
-          {selected ? (
-            <>
-              <h2>{selected.name.value}</h2>
-              <p>{selected.summary.value}</p>
-              <p className="cite">
-                Source {selected.summary.citation.source}. Confidence{" "}
-                <ConfidenceText confidence={selected.summary.citation.confidence}>
-                  {selected.summary.citation.confidence}
-                </ConfidenceText>
-                .
-              </p>
-              {selected.id === "HTST" && legal ? (
-                <div className="legal">
-                  <h3>{legal.name.value}</h3>
-                  <p className="legal-value">{legal.value.value}</p>
-                  <p>
-                    {legal.unit.value}. Source {legal.value.citation.source}.
-                  </p>
-                  <h3>HTST #4 spec tags</h3>
-                  <ul className="tag-list">
-                    {tags.map((tag) => (
-                      <li key={tag.id}>
-                        <span className="tag-id">{tag.tag.value}</span>
-                        <span>{tag.function.value}</span>
-                        <ConfidenceText confidence={tag.tag.citation.confidence}>
-                          {tag.tag.citation.confidence}
-                        </ConfidenceText>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <h2>Select an area</h2>
-              <p>{openQuestions.length} open questions remain in the source set.</p>
-              <h3>Not encoded</h3>
-              <ul className="unresolved">
-                {unresolvedClaims.map((claim) => (
-                  <li key={claim.id}>
-                    <ConfidenceText confidence={claim.topic.citation.confidence}>
-                      {claim.topic.value}
-                    </ConfidenceText>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      </div>
+      <main id="hmi-main">
+        {path === HTST_PATH ? (
+          <HtstScreen />
+        ) : (
+          <Overview
+            selectedAreaId={session.selectedAreaId}
+            onSelectArea={(areaId) =>
+              setSession((current) => ({
+                ...current,
+                selectedAreaId: areaId,
+              }))
+            }
+            onOpenHtst={openHtst}
+          />
+        )}
+      </main>
     </div>
   );
-}
-
-function ConfidenceText({
-  confidence,
-  children,
-}: {
-  confidence: Confidence;
-  children: string;
-}) {
-  const abnormal = confidence === "low" || confidence === "inferred";
-  return <span className={abnormal ? "abnormal" : undefined}>{children}</span>;
 }

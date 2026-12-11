@@ -15,13 +15,15 @@ npm run build
 
 `npm test` checks that every plant value has a source and a confidence, that the supplied specification numbers are still present, and that setpoints the specifications leave as TBD stay TBD. `npm run build` produces a static site in `dist/`. There is no backend. The shell stores the selected area and the disclaimer acknowledgement in `localStorage` under `project-plant.training-session.v1`.
 
+The installed app has two screens. `/` is the plant overview. `/htst/4` is HTST #4 (`HTST-40404-010`). Faceplate numbers, states, and TBD setpoints come from the catalog. Each value shows its confidence. Low and inferred values are marked. A service worker and `manifest.webmanifest` make the build installable.
+
 ## Data
 
 The module other work should import is [`src/plant/index.ts`](src/plant/index.ts). Values are wrapped in `Cited<T>`: a `value` plus a `citation` with `source`, `confidence` (`high`, `medium`, `low`, or `inferred`), and an optional short `doubt`.
 
 Sources are PID404 (HTST #4) and nine functional specifications, D01–D09. Numbers in `parameters` were checked against readable specification text. D05 Table 21 did not OCR, so figures that exist only as a claim about that table are not parameters. They are listed in `unresolvedClaims`. Where a specification prints TBD, `tbdSetpoints` keeps the value `"TBD"`.
 
-The page uses Astryx (`@astryxdesign/core`) buttons. The field is a gray industrial palette. Amber is used only for low or inferred readings.
+The page uses Astryx (`@astryxdesign/core`) buttons and badges. The field is a gray industrial palette with intent tokens in `src/styles.css`. Amber is used only for low or inferred readings.
 
 ## Not encoded
 
