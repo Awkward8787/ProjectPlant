@@ -455,6 +455,11 @@ summary {
   font-size: 0.85rem;
 }
 
+.shell-htst.disclaimer-acked .disclaimer,
+.shell-htst.disclaimer-acked > button {
+  display: none;
+}
+
 .shell-htst .screen-nav {
   display: flex;
   flex-wrap: wrap;
@@ -555,18 +560,26 @@ summary {
 
 .pid-frame {
   position: absolute;
-  left: 22%;
-  top: 18%;
+  left: 23%;
+  top: 14%;
   width: 34%;
-  height: 48%;
+  height: 46%;
   border: 1px dashed var(--abnormal);
-  color: var(--ink);
-  padding: 2px 4px;
-  font-size: 12px;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+}
+
+.pid-hx {
+  position: absolute;
+  left: 24%;
+  top: 8%;
+  z-index: 2;
+  margin: 0;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 0 4px;
+  white-space: nowrap;
 }
 
 .pid-block {
@@ -575,11 +588,11 @@ summary {
   min-height: 24px;
   min-width: 24px;
   padding: 2px 4px;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.15;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   overflow: hidden;
 }
 
@@ -601,16 +614,55 @@ summary {
   color: var(--ink-muted);
 }
 
+.pid-note.is-abnormal {
+  color: var(--abnormal);
+}
+
 .pid-block.is-divert .pid-note {
   color: var(--abnormal-ink);
 }
 
 .pid-tag {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   font-size: 11px;
-  color: var(--ink-muted);
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--field);
+  padding: 0 3px;
   pointer-events: none;
+}
+
+.alarm-panel {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.alarm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 7.5rem;
+  overflow: auto;
+}
+
+.alarm-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 4px 6px;
+}
+
+.alarm-list time,
+.alarm-tag {
+  font-variant-numeric: tabular-nums;
 }
 
 .pid-tag.is-abnormal,

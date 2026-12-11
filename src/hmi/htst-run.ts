@@ -17,6 +17,10 @@ export interface LiveInstrument {
 
 export interface RunAlarm {
   id: string;
+  /** Clock time the training alarm was raised. Not a plant timestamp. */
+  at: string;
+  /** Catalog tag as read, or a mark when the catalog has no tag. */
+  tag: string;
   text: string;
   source: string;
   acknowledged: boolean;
@@ -243,7 +247,21 @@ export function stepActive(run: HtstRun, facts: Record<string, boolean>): HtstRu
   };
 }
 
-function alarmFor(reason: string, command: SimCommand): RunAlarm {
+function alarmStamp(now = new Date()): string {
+  return now.toLocaleTimeString("en-GB", { hour12: false });
+}
+
+/** Tags copied from the catalog. Unread and missing tags are not filled in. */
+const ALARM_TAG: Record<string, string> = {
+  "temperature-below-legal": "(blue-highlighted, unreadable)",
+  "flow-below-minimum": "not in catalog",
+  "flow-above-maximum": "not in catalog",
+  "differential-below-minimum": "PDI-40404-0??",
+  "legal-delay-not-elapsed": "FDV",
+  "power-loss": "not stated",
+};
+
+function alarmFor(reason: string, command: SimCommand, at = alarmStamp()): RunAlarm {
   const divertF = catalogNumber("legal-temperature-divert");
   const minFlow = catalogNumber("legal-flow-minimum");
   const minDiff = catalogNumber("regen-differential-minimum");
@@ -262,6 +280,8 @@ function alarmFor(reason: string, command: SimCommand): RunAlarm {
               : reason;
   return {
     id: reason,
+    at,
+    tag: ALARM_TAG[reason] ?? "not stated",
     text,
     source: REASON_SOURCE[reason] ?? "D04 §4.1",
     acknowledged: false,
@@ -289,6 +309,8 @@ export function triggerUpset(run: HtstRun, upset: UpsetName): HtstRun {
       alarms: [
         {
           id: "power-loss",
+          at: alarmStamp(),
+          tag: "not stated",
           text: "Power Outage. The sequence removes forward flow. No power-loss temperature is in the catalog.",
           source: "D05 §13.1.1",
           acknowledged: false,

@@ -90,16 +90,27 @@ export function HtstScreen() {
             {requirement.condition}
           </label>
         ))}
-        {alarm ? (
-          <div
-            className="pid-alarm"
-            role="status"
-            aria-label="Alarm"
-            data-acknowledged={alarm.acknowledged ? "true" : "false"}
-          >
-            {alarm.text} Source {alarm.source}.
-          </div>
-        ) : null}
+        <div className="alarm-panel">
+          <h2 className="pid-mode">Alarms</h2>
+          {run.alarms.length === 0 ? <p className="pid-step">No alarms</p> : null}
+          <ul className="alarm-list" aria-label="Alarms">
+            {run.alarms.map((item) => (
+              <li key={item.id} data-acknowledged={item.acknowledged ? "true" : "false"}>
+                <time dateTime={item.at}>{item.at}</time>
+                <span className="alarm-tag">{item.tag}</span>
+                <span
+                  className="pid-alarm"
+                  role="status"
+                  aria-label="Alarm"
+                  data-acknowledged={item.acknowledged ? "true" : "false"}
+                >
+                  {item.text}
+                </span>
+                <span>{item.acknowledged ? "acknowledged" : "unacknowledged"}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="htst-actions">
           <Button type="button" variant="secondary" size="lg" label="Start startup" onClick={() => setRun((current) => startStartup(current))} />
           <Button

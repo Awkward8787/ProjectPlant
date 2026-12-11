@@ -58,6 +58,16 @@ describe("HMI screens", () => {
     expect(within(graphic).getByRole("button", { name: /clarifier/i }).textContent).toMatch(/S10 from PC-40404-002/);
     expect(within(graphic).getByRole("button", { name: /separator/i }).textContent).toMatch(/S14 to standardizer/);
     expect(within(graphic).getByRole("button", { name: /Regen 2/i }).textContent).toMatch(/S18 from standardizer/);
+    expect(within(graphic).getByText("HX-40404-001 owner unresolved")).toBeTruthy();
+    expect(within(graphic).getByText("126")).toBeTruthy();
+    expect(within(graphic).getByText("53")).toBeTruthy();
+    expect(within(graphic).getByText("153")).toBeTruthy();
+    expect(within(graphic).getByText("130")).toBeTruthy();
+    expect(within(graphic).getByText("35")).toBeTruthy();
+    expect(within(graphic).getByText("24")).toBeTruthy();
+    expect(within(graphic).getByText(/pasteurized absolute not stated/i)).toBeTruthy();
+    expect(within(graphic).getByRole("button", { name: /Legal flow/i }).textContent).toMatch(/GPM/);
+    expect(within(graphic).getByRole("button", { name: /Flow diversion/i }).textContent).toMatch(/FDV/);
 
     const balance = within(graphic).getByRole("button", { name: /Balance tank/i });
     fireEvent.click(balance);
@@ -107,10 +117,21 @@ describe("HMI screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Low temperature" }));
     const graphic = screen.getByRole("region", { name: "HTST #4 process graphic" });
     expect(graphic.getAttribute("data-fdd")).toBe("divert");
+    const alarms = screen.getByRole("list", { name: "Alarms" });
+    const row = within(alarms).getAllByRole("listitem")[0];
+    if (!row) throw new Error("alarm row missing");
+    const stamp = within(row).getByRole("time").textContent ?? "";
+    expect(stamp.length).toBeGreaterThan(0);
+    expect(row.textContent).toMatch(/unacknowledged/);
+    expect(row.textContent).toMatch(/blue-highlighted, unreadable/);
+    expect(row.textContent).toMatch(/below the cited divert threshold/i);
     const alarm = screen.getByRole("status", { name: "Alarm" });
-    expect(alarm.textContent).toMatch(/below the cited divert threshold/i);
     expect(alarm.getAttribute("data-acknowledged")).toBe("false");
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge alarm" }));
+    const acked = within(screen.getByRole("list", { name: "Alarms" })).getAllByRole("listitem")[0];
+    if (!acked) throw new Error("acknowledged alarm missing");
+    expect(within(acked).getByRole("time").textContent).toBe(stamp);
+    expect(acked.textContent).toMatch(/acknowledged/);
     expect(screen.getByRole("status", { name: "Alarm" }).getAttribute("data-acknowledged")).toBe("true");
     expect(graphic.getAttribute("data-fdd")).toBe("divert");
 
