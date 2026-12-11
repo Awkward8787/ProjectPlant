@@ -25,7 +25,7 @@ export const areas: PlantArea[] = [
   {
     id: "CHOC",
     name: c("Chocolate slurry", "D08, D09, D05 T19", "high"),
-    summary: c("Sugar silo + bulk-bag unloader → 2 slurry mixers (140 °F) → VG-30552 → HTST #3/#4 injection", "D08, D09, D05 T19", "high"),
+    summary: c("Sugar silo + bulk-bag unloader → 2 slurry mixers (140 °F) → VG-30552 → HTST #3/#4 injection", "D08 §2.4; D09; D05 T19", "high"),
   },
   {
     id: "PVG",

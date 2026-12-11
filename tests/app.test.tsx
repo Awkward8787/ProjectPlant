@@ -18,5 +18,8 @@ describe("training shell", () => {
     fireEvent.click(htst);
     expect(screen.getByText("FV-40404-026")).toBeTruthy();
     expect(screen.getByText("168")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Chocolate slurry/i }));
+    expect(screen.getByText(/D08 §2\.4/)).toBeTruthy();
+    expect(screen.getByText(/140 °F/)).toBeTruthy();
   });
 });

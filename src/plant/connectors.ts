@@ -20,7 +20,7 @@ export const connectors: AreaConnector[] = [
     id: "P03",
     from: c("HTST discharge VG", "D07 T2–T3; D06 T5", "high"),
     to: c("VG-50151 (HTST row)", "D07 T2–T3; D06 T5", "high"),
-    material: c("Pasteurized milk 35 °F", "D07 T2–T3; D06 T5", "high"),
+    material: c("Pasteurized milk 35 °F", "D04 §2.10.1; D05 §16.1.10", "high"),
     tagsOnPath: c("MPV-4040x-059, FV-50151-3H01..03, TURB-50151-00H, FIT-4040x-009", "D07 T2–T3; D06 T5", "high"),
   },
   {
@@ -48,7 +48,7 @@ export const connectors: AreaConnector[] = [
     id: "P07",
     from: c("HTST separators (cream)", "D05 T14, T20, 16.1.11", "high"),
     to: c("Cream cooling 1/2", "D05 T14, T20, 16.1.11", "high"),
-    material: c("Cream 42 % fat, 130 °F", "D05 T14, T20, 16.1.11", "high"),
+    material: c("Cream 42 % fat, 130 °F", "D05 §16.1.6; D05 §16.1.11", "high"),
     tagsOnPath: c("TURB-40501-001..004, FV-40502-005/009/012/015, FIT-4040x-005", "D05 T14, T20, 16.1.11", "high"),
   },
   {
@@ -76,7 +76,12 @@ export const connectors: AreaConnector[] = [
     id: "P11",
     from: c("Slurry mixers", "D09 T3; D05 T19", "high"),
     to: c("HTST #3 / #4 injection", "D09 T3; D05 T19", "high"),
-    material: c("Chocolate slurry 140 °F, heat-traced", "D09 T3; D05 T19", "high"),
+    material: c(
+      "Chocolate slurry 140 °F, heat-traced",
+      "D08 §2.4; PID404 stream S05",
+      "medium",
+      "140 °F is the mixer target in D08 §2.4. D09 Table 3 and D05 Table 19 do not print it. Heat tracing is the PID404 3 in CHOC line tag ET, not those tables.",
+    ),
     tagsOnPath: c("FV-3050x-002, MPV-30552-10x0x, FIT-4040x-066, FV-4040x-067 (drain), MPV-4040x-068 (injection)", "D09 T3; D05 T19", "high"),
   },
   {
@@ -116,9 +121,14 @@ export const connectors: AreaConnector[] = [
   },
   {
     id: "P17",
-    from: c("Glycol supply", "D05 T12, T18", "high"),
-    to: c("HTST cooling section", "D05 T12, T18", "high"),
-    material: c("Glycol 27 → 42 °F", "D05 T12, T18", "high"),
-    tagsOnPath: c("FV-4040x-041 (DE), FV-4040x-042, FCV-4040x-043, TIT-4040x-009", "D05 T12, T18", "high"),
+    from: c("Glycol supply", "D05 T12; D05 §16.1.4", "high"),
+    to: c("HTST cooling section", "D05 T12; D05 §16.1.4", "high"),
+    material: c("Glycol 27 → 42 °F", "D05 §16.1.4", "high"),
+    tagsOnPath: c(
+      "FV-4040x-041 (DE), FV-4040x-042, FCV-4040x-043, TIT-4040x-009",
+      "D05 T12",
+      "medium",
+      "FV-4040X-041, -042, FCV-043 and TIT-009 are in Table 12. The (DE) gloss is a later footnote, after the Table 18 back-pressure note, and is not printed beside 041 in the Table 12 block. Table 18 does not list these glycol valves.",
+    ),
   },
 ];

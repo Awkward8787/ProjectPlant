@@ -8,9 +8,9 @@ export const answeredQuestions: AnsweredQuestion[] = [
     status: c("Answered", "Source-review question list", "high"),
     answer: c(
       "4-section PHE. Raw: balance tank → booster → Regen 1 (36→126 °F) → clarifier stuffing pump → clarifier → separator stuffing pump → separator/standardizer → Regen 2 (127→153 °F) → vitamin/chocolate injection → homogenizer stuffing pump → homogenizer → legal mag meter → Heating (153→168 °F) → 20 s hold tube → FDD. Pasteurized: Regen 2 (168→130) → Regen 1 (130→53) → Cooling (53→35 °F, glycol 27→42) → back-pressure valve → discharge VG.",
-      "D05 §16.1.4–§16.1.8",
+      "D04 §2.1.2; D04 §2.3; D05 §16.1.4–§16.1.8",
       "high",
-      "The question file also cited D05 Table 21, which did not OCR. The order above is the §16 narrative.",
+      "Temperatures and the section path are the §16.1.4 continuation. The legal magnetic flow meter after the homogenizer is D04 §2.3. The question file also cited D04 §5.5.4 and D05 Table 21. Section 5.5.4 is the separator skim step. Table 21 did not OCR.",
     ),
   },
   {
