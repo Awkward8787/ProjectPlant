@@ -75,5 +75,8 @@ export interface ProcessEdge {
 }
 
 export interface ProcessGraphicModel {
+  /** One block per catalog equipment item, in flow order. */
+  nodes: ProcessNode[];
+  /** Catalog connectors or streams that join two of those blocks. */
   edges: ProcessEdge[];
 }

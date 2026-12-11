@@ -43,10 +43,13 @@ describe("HMI screens", () => {
 
   it("opens HTST #4 with catalog temperatures, the hold tube, and PCV-40404-024", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "HTST #1–#4" }));
+    const htst = screen.getAllByRole("button", { name: "HTST #1–#4" });
+    const area = htst[0];
+    if (!area) throw new Error("HTST control missing");
+    fireEvent.click(area);
     expect(screen.getByRole("heading", { name: /Balance tank/i })).toBeTruthy();
     expect(screen.getByText("S04")).toBeTruthy();
-    const balance = screen.getByRole("button", { name: "TX-40404-001 balance tank" });
+    const balance = screen.getByRole("button", { name: "Balance tank" });
     fireEvent.click(balance);
     expect(balance.getAttribute("aria-pressed")).toBe("true");
     expect(document.getElementById("balance-tank")).toBeTruthy();

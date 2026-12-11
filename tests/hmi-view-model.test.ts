@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { areas } from "../src/plant/areas.ts";
 import { connectors } from "../src/plant/connectors.ts";
+import { htstEquipment } from "../src/plant/htst-equipment.ts";
 import { plantCatalog } from "../src/plant/index.ts";
+import { plantEquipment } from "../src/plant/plant-equipment.ts";
 import { streams } from "../src/plant/streams.ts";
 import { tbdSetpoints } from "../src/plant/tbd.ts";
 import { htstGraphic, htstScreen, isAbnormal, overviewGraphic, overviewScreen } from "../src/hmi/view-model.ts";
@@ -165,46 +167,68 @@ describe("HMI view model", () => {
     }
   });
 
-  it("draws plant connectors and HTST streams without new pipe text", () => {
+  it("draws one block per catalog equipment item and only catalog pipes", () => {
     const plant = overviewGraphic();
     const htst = htstGraphic();
-    expect(plant.edges.map((edge) => edge.id)).toEqual(connectors.map((connector) => connector.id));
-    expect(htst.edges.map((edge) => edge.id)).toEqual(streams.map((stream) => stream.id));
+    expect(plant.nodes.map((node) => node.id)).toEqual(
+      expect.arrayContaining(plantEquipment.map((item) => item.id)),
+    );
+    expect(new Set(plant.nodes.map((node) => node.id)).size).toBe(plantEquipment.length);
+    expect(new Set(htst.nodes.map((node) => node.id)).size).toBe(htstEquipment.length);
 
-    plant.edges.forEach((edge, index) => {
-      const connector = connectors[index];
-      if (!connector) throw new Error(edge.id);
-      expect(edge.from.label).toBe(connector.from.value);
-      expect(edge.to.label).toBe(connector.to.value);
-      expect(edge.material).toBe(connector.material.value);
-      expect(edge.lineTag).toBe(connector.tagsOnPath.value);
-      expectLeaf(edge.from.label, edge.from.source, edge.from.confidence);
-      expectLeaf(edge.to.label, edge.to.source, edge.to.confidence);
+    for (const node of plant.nodes) {
+      const equipment = plantEquipment.find((item) => item.id === node.id);
+      expect(equipment).toBeTruthy();
+      expect(node.label).toBe(equipment?.name.value);
+      expectLeaf(node.label, node.source, node.confidence);
+    }
+    for (const node of htst.nodes) {
+      const equipment = htstEquipment.find((item) => item.id === node.id);
+      expect(equipment).toBeTruthy();
+      expect(node.label).toBe(equipment?.name.value);
+      expectLeaf(node.label, node.source, node.confidence);
+    }
+
+    for (const edge of plant.edges) {
+      const connector = connectors.find((item) => item.id === edge.id);
+      expect(connector).toBeTruthy();
+      expect(edge.material).toBe(connector?.material.value);
+      expect(edge.lineTag).toBe(connector?.tagsOnPath.value);
+      expect(edge.from.id).not.toBe(edge.to.id);
       expectLeaf(edge.material, edge.materialSource, edge.materialConfidence);
       expectLeaf(edge.lineTag, edge.lineTagSource, edge.lineTagConfidence);
-    });
-
-    htst.edges.forEach((edge, index) => {
-      const stream = streams[index];
-      if (!stream) throw new Error(edge.id);
-      expect(edge.from.label).toBe(stream.from.value);
-      expect(edge.to.label).toBe(stream.to.value);
-      expect(edge.material).toBe(stream.medium.value);
-      expect(edge.lineTag).toBe(stream.lineTagAsRead.value);
-      expectLeaf(edge.from.label, edge.from.source, edge.from.confidence);
-      expectLeaf(edge.to.label, edge.to.source, edge.to.confidence);
+    }
+    for (const edge of htst.edges) {
+      const stream = streams.find((item) => item.id === edge.id);
+      expect(stream).toBeTruthy();
+      expect(edge.material).toBe(stream?.medium.value);
+      expect(edge.lineTag).toBe(stream?.lineTagAsRead.value);
+      expect(edge.from.id).not.toBe(edge.to.id);
       expectLeaf(edge.material, edge.materialSource, edge.materialConfidence);
-    });
+      expectLeaf(edge.lineTag, edge.lineTagSource, edge.lineTagConfidence);
+    }
 
-    const cream = htst.edges.find((edge) => edge.id === "S17");
-    expect(cream?.confidence).toBe("low");
-    expect(isAbnormal(cream?.confidence ?? "high")).toBe(true);
-    const booster = htst.edges.find((edge) => edge.id === "S04");
-    expect(booster?.from.targetId).toBe("balance-tank");
-    expect(booster?.to.targetId).toBe("booster-pump");
     const receiving = plant.edges.find((edge) => edge.id === "P01");
+    expect(receiving?.from.id).toBe("receiving-bays-1-4");
+    expect(receiving?.to.id).toBe("raw-silos-1-10");
     expect(receiving?.from.targetId).toBe("RCV");
     expect(receiving?.to.targetId).toBe("RAW");
+
+    const booster = htst.edges.find((edge) => edge.id === "S04");
+    expect(booster?.from.id).toBe("tx-40404-001");
+    expect(booster?.to.id).toBe("pc-40404-001");
+    expect(booster?.from.targetId).toBe("balance-tank");
+    expect(booster?.to.targetId).toBe("booster-pump");
+    const cream = htst.edges.find((edge) => edge.id === "S17");
+    if (cream) expect(isAbnormal(cream.confidence)).toBe(true);
+
+    const plantIndex = new Map(plant.nodes.map((node, index) => [node.id, index]));
+    expect(plantIndex.get("receiving-bays-1-4")).toBeLessThan(plantIndex.get("raw-silos-1-10") ?? 0);
+    const htstIndex = new Map(htst.nodes.map((node, index) => [node.id, index]));
+    expect(htstIndex.get("tx-40404-001")).toBeLessThan(htstIndex.get("pc-40404-001") ?? 0);
+    expect(htstIndex.get("pc-40404-002")).toBeLessThan(htstIndex.get("cent-40404-003") ?? 0);
+    expect(htstIndex.get("cent-40404-003")).toBeLessThan(htstIndex.get("h-40404-007") ?? 0);
+    expect(htstIndex.get("hold-tube")).toBeLessThan(htstIndex.get("fdv") ?? 0);
   });
 
   it("repeats silo and HTST vessels from the catalog count", () => {

@@ -349,8 +349,8 @@ export function htstScreen(): HtstScreenModel {
         ...equipmentReadings("plate-heat-exchanger"),
       ]),
       station("clarifier", clarifier.name, [
-        ...equipmentReadings("cent-40404-003"),
         ...equipmentReadings("pc-40404-002"),
+        ...equipmentReadings("cent-40404-003"),
         ...equipmentReadings("clarifier-sludge-receiver"),
         parameterReading("clarifier-stuffing-pressure-raw-regen"),
         tagReading("SIY-40404-002"),
@@ -359,8 +359,8 @@ export function htstScreen(): HtstScreenModel {
         tagReading("FV-40404-017"),
       ]),
       station("separator", separator.name, [
-        ...equipmentReadings("cent-40404-005"),
         ...equipmentReadings("pc-40404-004"),
+        ...equipmentReadings("cent-40404-005"),
         ...equipmentReadings("separator-sludge-receiver"),
         parameterReading("cream-fat"),
         tagReading("SIY-40404-004"),
@@ -394,8 +394,8 @@ export function htstScreen(): HtstScreenModel {
         tbdReading("d09-2.6.4-water-push-pressure"),
       ]),
       station("homogenizer", homogenizer.name, [
-        ...equipmentReadings("h-40404-007"),
         ...equipmentReadings("pc-40404-006"),
+        ...equipmentReadings("h-40404-007"),
         parameterReading("homogenizer-inlet-pressure"),
         tagReading("SIY-40404-006"),
         tagReading("SIY-40404-007"),
@@ -503,97 +503,142 @@ function prefer(
   return best;
 }
 
-function areaTarget(label: string): string | null {
+interface FlowEquipment {
+  id: string;
+  name: Cited<string>;
+  tag?: Cited<string>;
+  targetId: string | null;
+}
+
+interface FlowRecord {
+  id: string;
+  from: Cited<string>;
+  to: Cited<string>;
+  material: Cited<string>;
+  lineTag: Cited<string>;
+}
+
+function matchEquipment(label: string, items: FlowEquipment[]): string | null {
   let best: { id: string; score: number } | null = null;
-  for (const area of areas) {
-    if (area.name.value.length >= 4 && label.toLowerCase().includes(area.name.value.toLowerCase())) {
-      best = prefer(best, area.id, area.name.value.length);
+  for (const item of items) {
+    const tag = item.tag?.value ?? "";
+    if (tag.length >= 3 && label.includes(tag)) {
+      best = prefer(best, item.id, tag.length + 100);
     }
-  }
-  for (const item of plantEquipment) {
     const name = item.name.value;
-    if (name.length >= 6 && (label.includes(name) || (name.includes(label) && label.length >= 8))) {
-      best = prefer(best, item.areaId.value, name.length + 20);
+    if (name.length >= 6 && label.includes(name)) {
+      best = prefer(best, item.id, name.length + 40);
+    }
+    if (label.length >= 10 && name.includes(label)) {
+      best = prefer(best, item.id, label.length + 20);
     }
   }
   return best?.id ?? null;
 }
 
-function stationTarget(label: string, stations: HmiStation[]): string | null {
-  let best: { id: string; score: number } | null = null;
-  const folded = label.toLowerCase();
-  for (const station of stations) {
-    if (station.title.length >= 6 && folded.includes(station.title.toLowerCase())) {
-      best = prefer(best, station.id, station.title.length + 50);
-    }
-    for (const item of station.readings) {
-      const tag = item.id.endsWith(":tag") ? item.value : item.label;
-      const looksLikeTag =
-        item.id.endsWith(":tag") || /^[A-Z]{2,}[A-Z0-9-]*$/.test(tag) || tag === "Hold tube" || tag === "FDV";
-      if (looksLikeTag && tag.length >= 3 && label.includes(tag)) {
-        best = prefer(best, station.id, tag.length + 80);
-      }
-    }
+function buildSchematic(
+  items: FlowEquipment[],
+  records: FlowRecord[],
+  preferredIds: string[] = [],
+): ProcessGraphicModel {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const seen = new Set<string>();
+  const order: string[] = [];
+  const add = (id: string | null) => {
+    if (!id || seen.has(id) || !byId.has(id)) return;
+    seen.add(id);
+    order.push(id);
+  };
+  for (const id of preferredIds) add(id);
+  for (const record of records) {
+    add(matchEquipment(record.from.value, items));
+    add(matchEquipment(record.to.value, items));
   }
-  return best?.id ?? null;
-}
+  for (const item of items) add(item.id);
 
-function graphicEdge(
-  id: string,
-  from: Cited<string>,
-  to: Cited<string>,
-  material: Cited<string>,
-  lineTag: Cited<string>,
-  targetFor: (label: string) => string | null,
-): ProcessEdge {
-  const fromNode: ProcessNode = {
-    id: `${id}-from`,
-    label: from.value,
-    confidence: from.citation.confidence,
-    source: from.citation.source,
-    targetId: targetFor(from.value),
-  };
-  const toNode: ProcessNode = {
-    id: `${id}-to`,
-    label: to.value,
-    confidence: to.citation.confidence,
-    source: to.citation.source,
-    targetId: targetFor(to.value),
-  };
-  return {
-    id,
-    from: fromNode,
-    to: toNode,
-    material: material.value,
-    materialConfidence: material.citation.confidence,
-    materialSource: material.citation.source,
-    lineTag: lineTag.value,
-    lineTagConfidence: lineTag.citation.confidence,
-    lineTagSource: lineTag.citation.source,
-    confidence: worstConfidence([
-      from.citation.confidence,
-      to.citation.confidence,
-      material.citation.confidence,
-      lineTag.citation.confidence,
-    ]),
-  };
+  const nodes: ProcessNode[] = order.map((id) => {
+    const item = byId.get(id);
+    if (!item) throw new Error(id);
+    return {
+      id: item.id,
+      label: item.name.value,
+      confidence: item.name.citation.confidence,
+      source: item.name.citation.source,
+      targetId: item.targetId,
+    };
+  });
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+
+  const edges: ProcessEdge[] = [];
+  for (const record of records) {
+    const fromId = matchEquipment(record.from.value, items);
+    const toId = matchEquipment(record.to.value, items);
+    if (!fromId || !toId || fromId === toId) continue;
+    const from = nodeById.get(fromId);
+    const to = nodeById.get(toId);
+    if (!from || !to) continue;
+    edges.push({
+      id: record.id,
+      from,
+      to,
+      material: record.material.value,
+      materialConfidence: record.material.citation.confidence,
+      materialSource: record.material.citation.source,
+      lineTag: record.lineTag.value,
+      lineTagConfidence: record.lineTag.citation.confidence,
+      lineTagSource: record.lineTag.citation.source,
+      confidence: worstConfidence([
+        record.from.citation.confidence,
+        record.to.citation.confidence,
+        record.material.citation.confidence,
+        record.lineTag.citation.confidence,
+      ]),
+    });
+  }
+  return { nodes, edges };
 }
 
 export function overviewGraphic(): ProcessGraphicModel {
-  return {
-    edges: connectors.map((connector) =>
-      graphicEdge(connector.id, connector.from, connector.to, connector.material, connector.tagsOnPath, areaTarget),
-    ),
-  };
+  return buildSchematic(
+    plantEquipment.map((item) => ({
+      id: item.id,
+      name: item.name,
+      targetId: item.areaId.value,
+    })),
+    connectors.map((connector) => ({
+      id: connector.id,
+      from: connector.from,
+      to: connector.to,
+      material: connector.material,
+      lineTag: connector.tagsOnPath,
+    })),
+  );
 }
 
 export function htstGraphic(): ProcessGraphicModel {
   const stations = htstScreen().stations;
-  return {
-    edges: streams.map((stream) =>
-      graphicEdge(stream.id, stream.from, stream.to, stream.medium, stream.lineTagAsRead, (label) =>
-        stationTarget(label, stations),
-      ),
-    ),
-  };
+  const preferred: string[] = [];
+  for (const station of stations) {
+    for (const reading of station.readings) {
+      const equipmentId = reading.id.split(":")[0] ?? "";
+      if (htstEquipment.some((item) => item.id === equipmentId)) preferred.push(equipmentId);
+    }
+  }
+  return buildSchematic(
+    htstEquipment.map((item) => ({
+      id: item.id,
+      name: item.name,
+      tag: item.tag,
+      targetId: stations.find((station) => station.readings.some((reading) => reading.id.startsWith(`${item.id}:`)))
+        ?.id ?? null,
+    })),
+    streams.map((stream) => ({
+      id: stream.id,
+      from: stream.from,
+      to: stream.to,
+      material: stream.medium,
+      lineTag: stream.lineTagAsRead,
+    })),
+    preferred,
+  );
 }
