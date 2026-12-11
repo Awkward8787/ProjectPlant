@@ -21,7 +21,11 @@ The module other work should import is [`src/plant/index.ts`](src/plant/index.ts
 
 Sources are PID404 (HTST #4) and nine functional specifications, D01–D09. Numbers in `parameters` were checked against readable specification text. D05 Table 21 did not OCR, so figures that exist only as a claim about that table are not parameters. They are listed in `unresolvedClaims`. Where a specification prints TBD, `tbdSetpoints` keeps the value `"TBD"`.
 
-The page uses Astryx (`@astryxdesign/core`) buttons. The field is a gray industrial palette. Amber is used only for low or inferred readings.
+The page uses Astryx (`@astryxdesign/core`) buttons. The field is a gray industrial palette. Amber is used only for low or inferred readings, a high-severity erratum, or an incorrect training answer.
+
+## Training
+
+`#/train` mounts drills, tag lookup, a quiz, flashcards, a study guide for each plant area, and the 35 errata. Code is in `src/training/`. It reads the catalog through `catalogReadPort` and does not invent live plant values. A question with no source is left out of the quiz.
 
 ## Not encoded
 

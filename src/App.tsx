@@ -8,8 +8,30 @@ import { loadSession, saveSession } from "./plant/session.ts";
 import { tags } from "./plant/tags.ts";
 import { unresolvedClaims } from "./plant/unresolved.ts";
 import type { Confidence, TrainingSessionState } from "./plant/types.ts";
+import { TrainingApp, TrainingNav } from "./training/TrainingApp.tsx";
+import { parseTrainingHash, type TrainingRoute } from "./training/routes.ts";
 
 export function App() {
+  const route = useTrainingRoute();
+  return (
+    <div className="shell">
+      <TrainingNav />
+      {route ? <TrainingApp route={route} /> : <ReferenceHome />}
+    </div>
+  );
+}
+
+function useTrainingRoute(): TrainingRoute | null {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  return parseTrainingHash(hash);
+}
+
+function ReferenceHome() {
   const [session, setSession] = useState<TrainingSessionState>(() => loadSession(window.localStorage));
 
   useEffect(() => {
@@ -20,7 +42,7 @@ export function App() {
   const legal = parameters.find((parameter) => parameter.id === "legal-temperature");
 
   return (
-    <div className="shell">
+    <>
       <header className="masthead">
         <p className="kicker">Project Plant</p>
         <h1>HTST #4 training reference</h1>
@@ -134,7 +156,7 @@ export function App() {
           )}
         </section>
       </div>
-    </div>
+    </>
   );
 }
 
