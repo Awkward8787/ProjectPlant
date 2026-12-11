@@ -47,4 +47,39 @@ describe("training session", () => {
     store.setItem(SESSION_STORAGE_KEY, "{");
     expect(loadSession(store).disclaimerAcknowledged).toBe(false);
   });
+
+  it("persists only the three session fields", () => {
+    const store = memoryStore();
+    saveSession(store, {
+      version: 1,
+      selectedAreaId: "HTST",
+      disclaimerAcknowledged: true,
+      token: "secret",
+    } as unknown as Parameters<typeof saveSession>[1]);
+    const stored = JSON.parse(store.getItem(SESSION_STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+    expect(Object.keys(stored).sort()).toEqual([
+      "disclaimerAcknowledged",
+      "selectedAreaId",
+      "version",
+    ]);
+    expect(stored).not.toHaveProperty("token");
+  });
+
+  it("drops extra stored keys and unknown area ids", () => {
+    const store = memoryStore();
+    store.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        selectedAreaId: "Bearer secret-token",
+        disclaimerAcknowledged: false,
+        password: "nope",
+      }),
+    );
+    expect(loadSession(store)).toEqual({
+      version: 1,
+      selectedAreaId: null,
+      disclaimerAcknowledged: false,
+    });
+  });
 });
