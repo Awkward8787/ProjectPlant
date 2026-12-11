@@ -1,0 +1,155 @@
+:root {
+  --field: #3c4146;
+  --raised: #4a5158;
+  --ink: #f4f6f7;
+  --ink-muted: #d7dcde;
+  --line: #9aa3ab;
+  --abnormal: #ffd166;
+  --abnormal-ink: #1c1404;
+  --target: 44px;
+  color: var(--ink);
+  background: var(--field);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--field);
+  color: var(--ink);
+}
+
+.shell {
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-top: 12px;
+}
+
+.kicker {
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.masthead,
+.disclaimer,
+.detail,
+.area-list {
+  display: grid;
+  gap: 8px;
+}
+
+.disclaimer {
+  border: 1px solid var(--line);
+  padding: 12px;
+  background: var(--raised);
+}
+
+.shell button {
+  min-height: var(--target);
+  min-width: var(--target);
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.shell button[aria-pressed="true"] {
+  border-width: 2px;
+  background: #5b646c;
+}
+
+.shell button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.workspace {
+  display: grid;
+  gap: 16px;
+}
+
+.area-list,
+.tag-list,
+.unresolved {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.tag-list li {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tag-id {
+  font-weight: 650;
+}
+
+.legal-value {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cite {
+  color: var(--ink-muted);
+}
+
+.abnormal {
+  background: var(--abnormal);
+  color: var(--abnormal-ink);
+  padding: 0 4px;
+}
+
+@media (min-width: 720px) {
+  .workspace {
+    grid-template-columns: minmax(200px, 280px) 1fr;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
