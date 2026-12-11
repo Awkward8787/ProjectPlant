@@ -1,3 +1,4 @@
+import { connectors } from "../plant/connectors.ts";
 import { htstEquipment } from "../plant/htst-equipment.ts";
 import { tags } from "../plant/tags.ts";
 import { evaluateFdd } from "./legal.ts";
@@ -40,7 +41,7 @@ const DOUBTS: ModelDoubt[] = [
   {
     id: "glycol-high-pressure-trip",
     statement:
-      "FV-40404-041 is energized only while the FDD is forward. Its function says it de-energizes on high PIT-40404-020, and that trip setpoint is not a catalog number, so the trip is not simulated. Stream S25, which places cooling on the forward path, is inferred.",
+      "FV-40404-041 and FCV-40404-043 are not commanded. FV-40404-041 de-energizes on high PIT-40404-020, and that trip setpoint is not a catalog number. Stream S25 places cooling on the forward path and is inferred, so forward flow is not used as a valve command.",
   },
 ];
 
@@ -77,6 +78,19 @@ function section(
   };
 }
 
+function whiteMilkDivert(): SpecReading<string> {
+  const connector = connectors.find((item) => item.id === "P15");
+  if (!connector) {
+    throw new Error("catalog connector P15 is missing");
+  }
+  return {
+    catalogId: connector.id,
+    value: connector.to.value,
+    unit: "path",
+    citation: connector.to.citation,
+  };
+}
+
 function homogenizerStages(): { stageCount: SpecReading<number>; stageTags: string[] } {
   const equipment = htstEquipment.find((row) => row.id === "h-40404-007");
   if (!equipment) {
@@ -109,7 +123,7 @@ export function simulateHtst(command: HtstCommand): HtstSnapshot {
   const fdd = evaluateFdd(command);
   const forward = fdd.position === "forward";
   const meterGpm = command.requestedFlowGpm;
-  const devices = classifyDevices(command, forward);
+  const devices = classifyDevices(command);
   const homogenizer = homogenizerStages();
   const coolingInlet = specNumber("regen1-pasteurized-outlet");
 
@@ -125,6 +139,7 @@ export function simulateHtst(command: HtstCommand): HtstSnapshot {
       legalMaximumGpm: specNumber("legal-flow-maximum"),
       legalMinimumVelocityFps: specNumber("legal-flow-minimum-velocity"),
       chocolateDivertPath: specText("chocolate-divert"),
+      whiteMilkDivertPath: whiteMilkDivert(),
     },
     temperatures: {
       legalF: specNumber("legal-temperature"),

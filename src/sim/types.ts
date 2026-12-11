@@ -22,6 +22,8 @@ export interface HtstCommand {
   onWater: boolean;
   productPush: boolean;
   initialFlush: boolean;
+  /** D04 §5.3, after initial flush and before raw regen. */
+  backpressureEnabled: boolean;
   product: "white-milk" | "chocolate";
   balanceTankLevelControl: boolean;
 }
@@ -99,6 +101,7 @@ export interface HtstSnapshot {
     legalMaximumGpm: SpecReading<number>;
     legalMinimumVelocityFps: SpecReading<number>;
     chocolateDivertPath: SpecReading<string>;
+    whiteMilkDivertPath: SpecReading<string>;
   };
   temperatures: {
     legalF: SpecReading<number>;

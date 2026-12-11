@@ -9,42 +9,47 @@ const SEPARATOR_PRESSURE = /^Separator stuffing pump \((\d+(?:\.\d+)?) psi at /;
 
 const PUMP_IDS = ["SIY-40404-001", "SIY-40404-002", "SIY-40404-004", "SIY-40404-006"] as const;
 
-function flowingPath(command: HtstCommand): boolean {
-  return (
-    command.initialFlush ||
+interface ValveRule {
+  /** Substring that must remain in the catalog function. A rewritten function fails closed. */
+  phrase: string;
+  state: ValveState["state"];
+}
+
+function valveRules(command: HtstCommand): Record<string, ValveRule> {
+  const on = (flag: boolean): ValveState["state"] => (flag ? "energized" : "de-energized");
+  const backpressureOrLater =
+    command.backpressureEnabled ||
     command.rawRegenEnabled ||
     command.clarifierSeparatorEnabled ||
-    command.productPush ||
-    command.onWater
-  );
-}
-
-function laterPath(command: HtstCommand): boolean {
-  return command.rawRegenEnabled || command.clarifierSeparatorEnabled || command.productPush;
-}
-
-function valveState(
-  command: HtstCommand,
-  forward: boolean,
-): Record<string, ValveState["state"]> {
-  const on = (flag: boolean): ValveState["state"] => (flag ? "energized" : "de-energized");
+    command.productPush;
+  const flushOrLater = command.initialFlush || backpressureOrLater;
   return {
-    "FV-40404-026": on(command.onWater),
-    "LCV-40404-002": command.balanceTankLevelControl ? "modulating" : "de-energized",
-    "FV-40404-025": on(flowingPath(command)),
-    "FV-40404-021": on(flowingPath(command)),
-    "FV-40404-022": on(laterPath(command)),
-    "FV-40404-023": on(laterPath(command)),
-    "FV-40404-005": on(command.rawRegenEnabled),
-    "FV-40404-006": on(command.clarifierSeparatorEnabled),
-    "FV-40404-017": on(command.clarifierSeparatorEnabled),
-    "FV-40404-018": on(command.rawRegenEnabled || command.clarifierSeparatorEnabled),
-    "MPV-40404-073": on(flowingPath(command)),
-    "MPV-40404-061": on(command.onWater && !command.productPush),
-    "MPV-40404-053": on(command.rawRegenEnabled),
-    "PCV-40404-024": laterPath(command) ? "modulating" : "de-energized",
-    "FV-40404-041": on(forward),
-    "FCV-40404-043": forward ? "modulating" : "de-energized",
+    "FV-40404-026": { phrase: "on water", state: on(command.onWater) },
+    "LCV-40404-002": {
+      phrase: "balance tank level",
+      state: command.balanceTankLevelControl ? "modulating" : "de-energized",
+    },
+    "FV-40404-025": { phrase: "Initial flush", state: on(flushOrLater) },
+    "FV-40404-021": { phrase: "Initial flush", state: on(flushOrLater) },
+    "FV-40404-022": { phrase: "Back-pressure path", state: on(backpressureOrLater) },
+    "FV-40404-023": { phrase: "Back-pressure path", state: on(backpressureOrLater) },
+    "FV-40404-005": { phrase: "Raw regen enable", state: on(command.rawRegenEnabled) },
+    "FV-40404-006": { phrase: "Clarifier-separator enable", state: on(command.clarifierSeparatorEnabled) },
+    "FV-40404-017": { phrase: "Clarifier-separator enable", state: on(command.clarifierSeparatorEnabled) },
+    "FV-40404-018": {
+      phrase: "Raw regen / clarifier-separator",
+      state: on(command.rawRegenEnabled || command.clarifierSeparatorEnabled),
+    },
+    "MPV-40404-073": { phrase: "all flowing modes", state: on(flushOrLater) },
+    "MPV-40404-061": { phrase: "water modes", state: on(command.onWater && !command.productPush) },
+    "MPV-40404-053": {
+      phrase: "back-pressure / raw regen",
+      state: on(command.backpressureEnabled || command.rawRegenEnabled),
+    },
+    "PCV-40404-024": {
+      phrase: "Back-pressure modulating",
+      state: backpressureOrLater ? "modulating" : "de-energized",
+    },
   };
 }
 
@@ -117,11 +122,12 @@ function byTag<T extends { tag: string }>(left: T, right: T): number {
   return left.tag.localeCompare(right.tag);
 }
 
-export function classifyDevices(
-  command: HtstCommand,
-  forward: boolean,
-): { pumps: PumpState[]; valves: ValveState[]; uncommanded: UncommandedDevice[] } {
-  const rules = valveState(command, forward);
+export function classifyDevices(command: HtstCommand): {
+  pumps: PumpState[];
+  valves: ValveState[];
+  uncommanded: UncommandedDevice[];
+} {
+  const rules = valveRules(command);
   const pumps: PumpState[] = [];
   const valves: ValveState[] = [];
   const uncommanded: UncommandedDevice[] = [];
@@ -133,12 +139,15 @@ export function classifyDevices(
       pumps.push(pumpState(id as (typeof PUMP_IDS)[number], command));
       continue;
     }
-    const state = rules[id];
-    if (state) {
+    const rule = rules[id];
+    if (rule) {
+      if (!tag.function.value.includes(rule.phrase)) {
+        throw new Error(`tag ${id} function no longer contains "${rule.phrase}"`);
+      }
       seenRules.add(id);
       valves.push({
         tag: id,
-        state,
+        state: rule.state,
         role: tag.function.value,
         citation: tag.function.citation,
       });

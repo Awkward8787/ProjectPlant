@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { connectors } from "../src/plant/connectors.ts";
 import { htstEquipment } from "../src/plant/htst-equipment.ts";
 import { parameters, tags, tbdSetpoints, unresolvedClaims } from "../src/plant/index.ts";
 import { simulateHtst, type HtstCommand } from "../src/sim/index.ts";
@@ -85,6 +86,7 @@ const idle: HtstCommand = {
   onWater: false,
   productPush: false,
   initialFlush: false,
+  backpressureEnabled: false,
   product: "white-milk",
   balanceTankLevelControl: false,
 };
@@ -180,13 +182,16 @@ describe("HTST process model", () => {
     const snapshot = simulateHtst(legal());
     const temperatures = snapshot.temperatures;
     expect(temperatures.legalF.value).toBe(168);
+    expect(temperatures.legalF.catalogId).toBe("legal-temperature");
     expect(temperatures.legalF.citation).toEqual(parameter("legal-temperature").value.citation);
     expect(temperatures.divertThresholdF.value).toBe(168);
     expect(temperatures.divertThresholdF.citation).toEqual(
       parameter("legal-temperature-divert").value.citation,
     );
     expect(temperatures.regen1.rawInletF.value).toBe(36);
+    expect(temperatures.regen1.rawInletF.catalogId).toBe("regen1-raw-inlet");
     expect(temperatures.regen1.rawOutletF.value).toBe(126);
+    expect(temperatures.regen1.rawOutletF.catalogId).toBe("regen1-raw-outlet");
     expect(temperatures.regen1.pasteurizedInletF.value).toBe(130);
     expect(temperatures.regen1.pasteurizedOutletF.value).toBe(53);
     expect(temperatures.regen2.rawInletF.value).toBe(127);
@@ -194,17 +199,24 @@ describe("HTST process model", () => {
     expect(temperatures.regen2.pasteurizedInletF.value).toBe(168);
     expect(temperatures.regen2.pasteurizedOutletF.value).toBe(130);
     expect(temperatures.heating.productInletF.value).toBe(153);
+    expect(temperatures.heating.productInletF.catalogId).toBe("heating-product-inlet");
     expect(temperatures.heating.productOutletF.value).toBe(168);
+    expect(temperatures.heating.productOutletF.catalogId).toBe("heating-product-outlet");
     expect(temperatures.hotWater.inletF.value).toBe(173);
+    expect(temperatures.hotWater.inletF.catalogId).toBe("hot-water-inlet");
     expect(temperatures.hotWater.outletF.value).toBe(153);
+    expect(temperatures.hotWater.outletF.catalogId).toBe("hot-water-outlet");
     expect(temperatures.cooling.inletF.catalogId).toBe("regen1-pasteurized-outlet");
     expect(temperatures.cooling.inletF.value).toBe(53);
     expect(temperatures.cooling.outletF.value).toBe(35);
+    expect(temperatures.cooling.outletF.catalogId).toBe("cooling-outlet-temperature");
     expect(temperatures.cooling.outletF.citation).toEqual(
       parameter("cooling-outlet-temperature").value.citation,
     );
     expect(temperatures.glycol.inletF.value).toBe(27);
+    expect(temperatures.glycol.inletF.catalogId).toBe("glycol-inlet");
     expect(temperatures.glycol.outletF.value).toBe(42);
+    expect(temperatures.glycol.outletF.catalogId).toBe("glycol-outlet");
     expect(temperatures.creamCooling.inletF.value).toBe(130);
     expect(temperatures.creamCooling.outletF.value).toBe(36);
     expect(temperatures.creamCooling.chillWaterInletF.value).toBe(33);
@@ -295,6 +307,10 @@ describe("HTST process model", () => {
     const white = simulateHtst(legal({ requestedFlowGpm: 50, product: "white-milk" }));
     expect(white.flows.divertToBalanceTankGpm).toBe(50);
     expect(white.flows.divertToDrainGpm).toBe(0);
+    const balanceTankDivert = connectors.find((connector) => connector.id === "P15");
+    expect(white.flows.whiteMilkDivertPath.catalogId).toBe("P15");
+    expect(white.flows.whiteMilkDivertPath.value).toBe(balanceTankDivert?.to.value);
+    expect(white.flows.whiteMilkDivertPath.citation).toEqual(balanceTankDivert?.to.citation);
   });
 
   it("applies cited pump pressures and does not choose a clarifier mode the catalog left open", () => {
@@ -328,6 +344,16 @@ describe("HTST process model", () => {
     expect(homogenizerStuffing?.pressurePsi?.citation).toEqual(
       parameter("homogenizer-inlet-pressure").value.citation,
     );
+
+    const separatorOnly = simulateHtst(
+      legal({ rawRegenEnabled: false, clarifierSeparatorEnabled: true }),
+    );
+    const separatorOnlyClarifier = separatorOnly.pumps.find((pump) => pump.tag === "SIY-40404-002");
+    expect(separatorOnlyClarifier?.state).toBe("energized");
+    expect(separatorOnlyClarifier?.pressurePsi).toBeNull();
+    expect(separatorOnlyClarifier?.catalogPressuresPsi.map((reading) => reading.value)).toEqual([
+      2, 5, 45,
+    ]);
 
     const flush = simulateHtst({ ...idle, initialFlush: true, onWater: true, requestedFlowGpm: 150 });
     const flushClarifier = flush.pumps.find((pump) => pump.tag === "SIY-40404-002");
@@ -369,6 +395,7 @@ describe("HTST process model", () => {
     expect(numbers).not.toContain(12.5);
     expect(numbers).not.toContain(0.005);
     expect(numbers).not.toContain(0.5);
+    expect(numbers).not.toContain(6);
     expect(snapshot.refused.map((claim) => claim.id)).toEqual(unresolvedClaims.map((claim) => claim.id));
     expect(snapshot.doubts.some((doubt) => doubt.id === "hold-time-not-derived")).toBe(true);
     expect(snapshot.doubts.some((doubt) => doubt.id === "drt-agreement-not-in-catalog")).toBe(true);
@@ -389,25 +416,41 @@ describe("HTST process model", () => {
     expect(valve("FV-40404-022")?.state).toBe("energized");
     expect(valve("MPV-40404-061")?.state).toBe("de-energized");
     expect(valve("PCV-40404-024")?.state).toBe("modulating");
-    expect(valve("FV-40404-041")?.state).toBe("energized");
-    expect(valve("FCV-40404-043")?.state).toBe("modulating");
+    expect(valve("FV-40404-041")).toBeUndefined();
+    expect(valve("FCV-40404-043")).toBeUndefined();
 
     const water = simulateHtst({ ...idle, onWater: true, initialFlush: true });
     expect(water.valves.find((item) => item.tag === "FV-40404-026")?.state).toBe("energized");
     expect(water.valves.find((item) => item.tag === "FV-40404-022")?.state).toBe("de-energized");
     expect(water.valves.find((item) => item.tag === "FV-40404-005")?.state).toBe("de-energized");
     expect(water.valves.find((item) => item.tag === "MPV-40404-061")?.state).toBe("energized");
-    expect(water.valves.find((item) => item.tag === "FV-40404-041")?.state).toBe("de-energized");
+    expect(water.valves.find((item) => item.tag === "FV-40404-025")?.state).toBe("energized");
+
+    const fillOnly = simulateHtst({ ...idle, onWater: true, balanceTankLevelControl: true });
+    expect(fillOnly.valves.find((item) => item.tag === "FV-40404-026")?.state).toBe("energized");
+    expect(fillOnly.valves.find((item) => item.tag === "LCV-40404-002")?.state).toBe("modulating");
+    expect(fillOnly.valves.find((item) => item.tag === "FV-40404-025")?.state).toBe("de-energized");
+    expect(fillOnly.valves.find((item) => item.tag === "FV-40404-021")?.state).toBe("de-energized");
+    expect(fillOnly.valves.find((item) => item.tag === "MPV-40404-073")?.state).toBe("de-energized");
+
+    const backpressure = simulateHtst({ ...idle, backpressureEnabled: true });
+    expect(backpressure.valves.find((item) => item.tag === "FV-40404-022")?.state).toBe("energized");
+    expect(backpressure.valves.find((item) => item.tag === "FV-40404-023")?.state).toBe("energized");
+    expect(backpressure.valves.find((item) => item.tag === "MPV-40404-053")?.state).toBe("energized");
+    expect(backpressure.valves.find((item) => item.tag === "PCV-40404-024")?.state).toBe("modulating");
+    expect(backpressure.valves.find((item) => item.tag === "FV-40404-005")?.state).toBe("de-energized");
 
     const productPush = simulateHtst({ ...legal(), onWater: true });
     expect(productPush.valves.find((item) => item.tag === "MPV-40404-061")?.state).toBe("de-energized");
 
     const divert = simulateHtst(legal({ requestedFlowGpm: 50 }));
-    expect(divert.valves.find((item) => item.tag === "FV-40404-041")?.state).toBe("de-energized");
-    expect(divert.valves.find((item) => item.tag === "FCV-40404-043")?.state).toBe("de-energized");
+    expect(divert.uncommanded.some((item) => item.tag === "FV-40404-041")).toBe(true);
+    expect(divert.uncommanded.some((item) => item.tag === "FCV-40404-043")).toBe(true);
 
     const commanded = [...producing.valves, ...producing.pumps, ...producing.uncommanded];
     expect(commanded.map((item) => item.tag).sort()).toEqual(tags.map((tag) => tag.tag.value).sort());
+    expect(producing.uncommanded.some((item) => item.tag === "FV-40404-041")).toBe(true);
+    expect(producing.uncommanded.some((item) => item.tag === "FCV-40404-043")).toBe(true);
     expect(producing.uncommanded.some((item) => item.tag === "FV-40404-042")).toBe(true);
     expect(producing.uncommanded.some((item) => item.tag === "PIT-40404-013")).toBe(true);
   });
