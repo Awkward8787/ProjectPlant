@@ -19,10 +19,10 @@ interface Block {
 const BLOCKS: Block[] = [
   { stationId: "balance-tank", label: "Balance tank", x: 2, y: 8, w: 16, h: 14, note: "Air gap unresolved" },
   { stationId: "booster-pump", label: "Booster", x: 2, y: 26, w: 16, h: 12 },
-  { stationId: "clarifier", label: "Clarifier", x: 2, y: 42, w: 16, h: 11 },
-  { stationId: "separator", label: "Separator", x: 2, y: 56, w: 16, h: 11 },
+  { stationId: "clarifier", label: "Clarifier", x: 2, y: 42, w: 16, h: 12, note: "S10 from PC-40404-002" },
+  { stationId: "separator", label: "Separator", x: 2, y: 56, w: 16, h: 12, note: "S14 to standardizer" },
   { stationId: "regen-1", label: "Regen 1", x: 24, y: 22, w: 14, h: 16 },
-  { stationId: "regen-return", label: "Regen 2", x: 40, y: 22, w: 14, h: 16 },
+  { stationId: "regen-return", label: "Regen 2", x: 40, y: 22, w: 14, h: 16, note: "S18 from standardizer" },
   { stationId: "heater", label: "Heating", x: 24, y: 42, w: 14, h: 16 },
   { stationId: "glycol-cooling", label: "Cooling", x: 40, y: 42, w: 14, h: 20 },
   { stationId: "homogenizer", label: "Homogenizer", x: 58, y: 8, w: 18, h: 16, note: "Stage pressure not stated" },
@@ -36,6 +36,9 @@ const BLOCKS: Block[] = [
 const PIPES: { id: string; d: string; x: number; y: number }[] = [
   { id: "S04", d: "M 10 22 L 10 26", x: 11, y: 23 },
   { id: "S07", d: "M 18 32 L 24 30", x: 18, y: 30 },
+  { id: "S08", d: "M 10 38 L 10 42", x: 11, y: 39 },
+  { id: "S09", d: "M 24 30 L 18 48", x: 19, y: 36 },
+  { id: "S11", d: "M 10 54 L 10 56", x: 11, y: 54 },
   { id: "S22", d: "M 67 24 L 67 50 L 38 50", x: 58, y: 48 },
   { id: "S23", d: "M 31 42 L 31 12 L 78 12", x: 48, y: 11 },
   { id: "S24", d: "M 88 22 L 88 26", x: 89, y: 23 },

@@ -51,8 +51,13 @@ describe("HMI screens", () => {
     const graphic = screen.getByRole("region", { name: "HTST #4 process graphic" });
     expect(document.querySelector(".station-list")).toBeNull();
     expect(within(graphic).getByText("S04")).toBeTruthy();
+    expect(within(graphic).getByText("S09")).toBeTruthy();
+    expect(within(graphic).getByText("S11")).toBeTruthy();
     expect(within(graphic).getByText("S25")).toBeTruthy();
     expect(within(graphic).getByText("S27")).toBeTruthy();
+    expect(within(graphic).getByRole("button", { name: /clarifier/i }).textContent).toMatch(/S10 from PC-40404-002/);
+    expect(within(graphic).getByRole("button", { name: /separator/i }).textContent).toMatch(/S14 to standardizer/);
+    expect(within(graphic).getByRole("button", { name: /Regen 2/i }).textContent).toMatch(/S18 from standardizer/);
 
     const balance = within(graphic).getByRole("button", { name: /Balance tank/i });
     fireEvent.click(balance);
